@@ -9,9 +9,11 @@
  *     → Haltungsentscheidung 1 (wut / klug / herz)
  *  2. Dozent erklärt das metastabile EW-Vakuum und stellt eine Frage an den Hörsaal.
  *     → Haltungsentscheidung 2
- *  3. Thermometer vom Pult nehmen (zeigt 2,725 K).
+ *  3. Thermometer vom Pult nehmen (zeigt 2.725 K).
  *  4. Neben Lin nukleiert eine Vakuumblase → anklicken → Inflation.
  *  Optional: Handy (Bewerbungsbestätigung, KI-Schlagzeile).
+ *
+ * Spieltexte auf Englisch (Entwürfe – werden noch gemeinsam überarbeitet).
  */
 (function () {
   'use strict';
@@ -22,9 +24,9 @@
       g.flag('blase', true);
       g.redraw();
       await g.wait(500);
-      await g.say('', 'Direkt neben Lin beginnt die Luft zu flimmern, als würde sich der Raum selbst falten.');
-      await g.say('Dozent', '… es ist also beruhigend: Innerhalb unserer Lebenszeit passiert da nichts.');
-      await g.say('Lin', 'Niemand sonst scheint es zu bemerken.');
+      await g.say('', 'Right next to Lin, the air begins to shimmer, as if space itself were folding.');
+      await g.say('Lecturer', '… so, reassuringly: nothing will happen within our lifetimes.');
+      await g.say('Lin', 'Nobody else seems to notice.');
     }
   }
 
@@ -32,59 +34,59 @@
   GAME.dialogues.ben = {
     start: {
       speaker: 'Ben',
-      text: 'Hier. Ich hab zwei geholt. Du siehst aus, als hättest du gar nicht geschlafen.',
+      text: 'Here. I got two. You look like you didn\'t sleep at all.',
       next: 'wahl',
     },
     wahl: {
       speaker: 'Lin',
       text: '',
       choices: [
-        { text: 'Ich brauche kein Mitleid. Wir haben uns auf dieselbe Stelle beworben, schon vergessen?', tend: 'wut', next: 'wut' },
-        { text: 'Danke. Sag mal – hast du verstanden, warum es dabei auf die Top-Masse ankommt?', tend: 'klug', next: 'klug' },
-        { text: 'Danke. Und du? Du siehst auch nicht besser aus.', tend: 'herz', next: 'herz' },
+        { text: 'I don\'t need your pity. We applied for the same position, remember?', tend: 'wut', next: 'wut' },
+        { text: 'Thanks. Say – did you get why the top mass matters so much here?', tend: 'klug', next: 'klug' },
+        { text: 'Thanks. And you? You don\'t look much better.', tend: 'herz', next: 'herz' },
       ],
     },
     wut: {
       speaker: 'Ben',
-      text: 'Hab ich nicht vergessen. Der Kaffee ist trotzdem für dich.',
+      text: 'I haven\'t forgotten. The coffee is still for you.',
       run: (g) => g.flag('benHaltung', 'wut'),
       next: 'wut2',
     },
     wut2: {
       speaker: '',
-      text: 'Lin nimmt den Becher, ohne ihn anzusehen.',
+      text: 'Lin takes the cup without looking at him.',
       next: 'ende',
     },
     klug: {
       speaker: 'Ben',
-      text: 'Ein bisschen. Das Top-Quark koppelt am stärksten ans Higgs. Seine Schleifenbeiträge drücken λ bei hohen Energien nach unten – je schwerer das Top, desto früher wird λ negativ.',
+      text: 'A bit. The top quark couples most strongly to the Higgs. Its loop contributions drag λ down at high energies – the heavier the top, the earlier λ turns negative.',
       run: (g) => g.flag('benHaltung', 'klug'),
       next: 'klug2',
     },
     klug2: {
       speaker: 'Lin',
-      text: 'Dann frage ich gleich, wie nah wir an der Grenze liegen.',
+      text: 'Then I\'ll ask how close we are to the edge.',
       next: 'ende',
     },
     herz: {
       speaker: 'Ben',
-      text: 'Hab bis drei am Anschreiben gesessen. Für dieselbe Stelle wie du.',
+      text: 'I was up until three writing my cover letter. For the same position as you.',
       run: (g) => g.flag('benHaltung', 'herz'),
       next: 'herz2',
     },
     herz2: {
       speaker: 'Lin',
-      text: 'Egal, wie es ausgeht – lass uns danach zusammen essen gehen. Wir zwei, nicht die Bewerbungen.',
+      text: 'Whatever happens – let\'s get lunch afterwards. The two of us, not our applications.',
       next: 'herz3',
     },
     herz3: {
       speaker: 'Ben',
-      text: 'Abgemacht.',
+      text: 'Deal.',
       next: 'ende',
     },
     ende: {
       speaker: '',
-      text: 'Der Kaffee ist heiß und bitter. Langsam wird Lins Kopf klarer.',
+      text: 'The coffee is hot and bitter. Slowly, Lin\'s head clears.',
       run: (g) => { g.flag('kaffee', true); g.flag('wach', true); g.redraw(); },
       next: 'end',
     },
@@ -93,105 +95,105 @@
   // ---------- Dozent ----------
   GAME.dialogues.dozent = {
     start: {
-      speaker: 'Dozent',
-      text: 'Lässt man die Higgs-Selbstkopplung λ mit der Energieskala laufen, wird sie – je nach Top-Masse – bei sehr großen Feldwerten negativ.',
+      speaker: 'Lecturer',
+      text: 'If we let the Higgs self-coupling λ run with the energy scale, it turns negative at very large field values – depending on the top mass.',
       next: 'menu',
     },
     menu: {
       speaker: 'Lin',
       text: '',
       choices: [
-        { text: 'Was bedeutet es, wenn λ negativ wird?', next: 'negativ', once: true },
-        { text: 'Warum existieren wir dann noch?', next: 'tunneln', once: true },
-        { text: 'Wie nah liegen wir an der Grenze zur Stabilität?', next: 'grenze', once: true,
+        { text: 'What does it mean when λ turns negative?', next: 'negativ', once: true },
+        { text: 'Then why do we still exist?', next: 'tunneln', once: true },
+        { text: 'How close are we to the stability boundary?', next: 'grenze', once: true,
           if: (g) => g.flag('benHaltung') === 'klug' },
-        { text: 'Was ist eine kritische Blase?', next: 'blase', once: true, if: (g) => g.flag('erklaert') },
-        { text: '(Weiter zuhören.)', next: 'end' },
+        { text: 'What is a critical bubble?', next: 'blase', once: true, if: (g) => g.flag('erklaert') },
+        { text: '(Keep listening.)', next: 'end' },
       ],
     },
     negativ: {
-      speaker: 'Dozent',
-      text: 'Dann fällt das Potential bei großen Feldwerten unter unser Minimum. Wir sitzen nur in einem lokalen Tal. Unser Vakuum ist <b>metastabil</b>.',
+      speaker: 'Lecturer',
+      text: 'Then the potential drops below our minimum at large field values. We are only sitting in a local valley. Our vacuum is <b>metastable</b>.',
       next: 'menu',
     },
     grenze: {
-      speaker: 'Dozent',
-      text: 'Erstaunlich nah. Mit den gemessenen Werten für Top-Masse und starke Kopplung liegen wir im metastabilen Bereich – nicht weit von der Grenze zur Stabilität. Kleine Änderungen der Messwerte verschieben das Bild deutlich.',
+      speaker: 'Lecturer',
+      text: 'Surprisingly close. With the measured top mass and strong coupling we sit in the metastable region – not far from the stability boundary. Small shifts in the measurements change the picture noticeably.',
       next: 'menu',
     },
     tunneln: {
-      speaker: 'Dozent',
-      text: 'Um ins tiefere Tal zu gelangen, müsste das Feld durch einen Potentialwall <b>tunneln</b>. Dazu muss irgendwo spontan eine Blase des neuen Vakuums entstehen.',
+      speaker: 'Lecturer',
+      text: 'To reach the deeper valley, the field would have to <b>tunnel</b> through a potential barrier. Somewhere, a bubble of the new vacuum would have to form spontaneously.',
       next: 'tunneln2',
     },
     tunneln2: {
-      speaker: 'Dozent',
-      text: 'Dieser Prozess ist exponentiell unterdrückt. Für unser beobachtbares Universum über seine gesamte bisherige Geschichte kommt man grob auf eine Wahrscheinlichkeit von e<sup>−330</sup>.',
+      speaker: 'Lecturer',
+      text: 'This process is exponentially suppressed. For our observable universe over its entire history so far, you get a probability of roughly e<sup>−330</sup>.',
       next: 'frage',
     },
     frage: {
-      speaker: 'Dozent',
-      text: 'Eine Frage an Sie alle: Warum rechnen wir so etwas aus, wenn es praktisch nie passiert?',
+      speaker: 'Lecturer',
+      text: 'A question for all of you: why do we calculate something like this if it practically never happens?',
       next: 'antwort',
     },
     antwort: {
       speaker: 'Lin',
       text: '',
       choices: [
-        { text: '(leise) Weil sich damit Paper schreiben lassen. Und Paper bringen Stellen.', tend: 'wut', next: 'a_wut' },
-        { text: 'Weil die Lebensdauer empfindlich von Top-Masse und Kopplungen abhängt. Man testet das Standardmodell bis zu enormen Energien.', tend: 'klug', next: 'a_klug' },
-        { text: 'Weil wir wissen wollen, auf welchem Boden wir stehen – auch wenn er hält.', tend: 'herz', next: 'a_herz' },
+        { text: '(quietly) Because it gets papers written. And papers get you positions.', tend: 'wut', next: 'a_wut' },
+        { text: 'Because the lifetime depends sensitively on the top mass and the couplings. It tests the Standard Model up to enormous energies.', tend: 'klug', next: 'a_klug' },
+        { text: 'Because we want to know what ground we are standing on – even if it holds.', tend: 'herz', next: 'a_herz' },
       ],
     },
     a_wut: {
-      speaker: 'Dozent',
-      text: 'Das auch, leider. Aber ich hoffe, nicht nur.',
+      speaker: 'Lecturer',
+      text: 'That too, unfortunately. But I hope not only that.',
       next: 'thermo',
     },
     a_klug: {
-      speaker: 'Dozent',
-      text: 'Genau. Eine Frage, die nie praktisch wird, macht echte Messgrößen überprüfbar.',
+      speaker: 'Lecturer',
+      text: 'Exactly. A question that never becomes practical still puts real measurements to the test.',
       next: 'thermo',
     },
     a_herz: {
-      speaker: 'Dozent',
-      text: 'Das ist vielleicht der beste Grund. Neugier muss sich nicht erst rechtfertigen.',
+      speaker: 'Lecturer',
+      text: 'That may be the best reason. Curiosity doesn\'t have to justify itself.',
       next: 'thermo',
     },
     thermo: {
-      speaker: 'Dozent',
-      text: 'Ach – und sehen Sie sich ruhig das Thermometer vorne auf dem Pult an. Es misst nicht die Temperatur dieses Raums.',
+      speaker: 'Lecturer',
+      text: 'Oh – and feel free to take a look at the thermometer on the desk up front. It doesn\'t measure the temperature of this room.',
       run: (g) => g.flag('erklaert', true),
       next: 'menu',
     },
     blase: {
-      speaker: 'Dozent',
-      text: 'Eine Blase gewinnt Energie durch ihr Volumen und muss für ihre Wand bezahlen. Unterhalb eines <b>kritischen Radius</b> fällt sie in sich zusammen – darüber wächst sie, fast mit Lichtgeschwindigkeit.',
+      speaker: 'Lecturer',
+      text: 'A bubble gains energy from its volume and has to pay for its wall. Below a <b>critical radius</b> it collapses – above it, it grows, almost at the speed of light.',
       next: 'menu',
     },
   };
 
   GAME.scenes.hoersaal = {
-    title: 'Hörsaal KP 304 · Mittwoch, 8:17 Uhr',
-    epoch: { T: '2,725 K', t: '13,8 Mrd. Jahre' },
+    title: 'Lecture hall KP 304 · Wednesday, 8:17 a.m.',
+    epoch: { T: '2.725 K', t: '13.8 billion years' },
     background: (g) => GAME.art.hoersaal(g),
 
     async onEnter(g, { first }) {
       if (!first) return;
-      await g.say('', 'Mittwoch, 8:17 Uhr. Hörsaal KP 304. Draußen ist es noch dunkel.');
-      await g.say('', 'Lin hat drei Stunden geschlafen. Um vier Uhr morgens hat sie ihre Bewerbung abgeschickt – für eine der wenigen Promotionsstellen.');
-      await g.say('Dozent', '… und damit zur eigentlichen Frage: Ist unser Vakuum stabil?');
-      await g.say('Lin', 'Früher hätte mich so eine Frage die ganze Nacht wachgehalten. Jetzt hält mich etwas anderes wach.');
-      await g.say('', 'Linksklick: benutzen oder ansprechen. Rechtsklick: ansehen.');
+      await g.say('', 'Wednesday, 8:17 a.m. Lecture hall KP 304. Outside, it is still dark.');
+      await g.say('', 'Lin got three hours of sleep. At four in the morning she sent off her application – for one of the very few PhD positions.');
+      await g.say('Lecturer', '… which brings us to the real question: is our vacuum stable?');
+      await g.say('Lin', 'A question like that used to keep me up all night. Now something else does.');
+      await g.say('', 'Left click: use or talk. Right click: look.');
     },
 
     hotspots: [
       {
-        name: 'Dozent', x: 430, y: 225, w: 90, h: 170,
-        look: 'Er erklärt, als gäbe es nichts Selbstverständlicheres, als um acht Uhr über das Ende des Universums zu sprechen.',
+        name: 'Lecturer', x: 430, y: 225, w: 90, h: 170,
+        look: 'He explains it as if nothing were more natural than discussing the end of the universe at eight in the morning.',
         async onClick(g) {
           if (!g.flag('wach')) {
-            await g.say('Lin', 'Die Worte rauschen an mir vorbei. Ich kriege kaum die Augen auf.');
+            await g.say('Lin', 'The words rush past me. I can barely keep my eyes open.');
             return;
           }
           await g.dialogue('dozent');
@@ -199,81 +201,81 @@
         },
       },
       {
-        name: 'Tafel', x: 260, y: 40, w: 160, h: 200,
-        look: 'Ein Potential mit einer kleinen Mulde – darin steht „wir“. Dahinter fällt die Kurve steil ab.',
+        name: 'Blackboard', x: 260, y: 40, w: 160, h: 200,
+        look: 'A potential with a small dip – labelled “us”. Beyond it, the curve drops steeply.',
       },
       {
-        name: 'Tafelanschrieb', x: 560, y: 50, w: 195, h: 160,
-        look: '„λ(φ) < 0 ?! – metastabil – P ~ e^(−330) → passiert (fast) nie“',
+        name: 'Notes on the board', x: 560, y: 50, w: 195, h: 160,
+        look: '“λ(φ) < 0 ?! – metastable – P ~ e^(−330) → (almost) never happens”',
       },
       {
-        name: 'Fenster', x: 40, y: 60, w: 160, h: 200,
-        look: 'Noch kein Licht über Münster. Im Glas spiegelt sich der Hörsaal.',
+        name: 'Window', x: 40, y: 60, w: 160, h: 200,
+        look: 'No light over Münster yet. The lecture hall is reflected in the glass.',
       },
       {
-        name: 'Uhr', x: 814, y: 44, w: 72, h: 72, round: true,
-        look: '8:17 Uhr. Noch fast zwei Stunden.',
+        name: 'Clock', x: 814, y: 44, w: 72, h: 72, round: true,
+        look: '8:17 a.m. Almost two hours to go.',
       },
       {
         name: 'Ben', x: 110, y: 365, w: 95, h: 70,
-        look: 'Ben. Wir haben zusammen angefangen. Jetzt bewerben wir uns auf dieselbe Stelle.',
+        look: 'Ben. We started our studies together. Now we\'re applying for the same position.',
         async onClick(g) {
           if (!g.flag('kaffee')) return g.dialogue('ben');
           const h = g.flag('benHaltung');
-          if (h === 'wut') return g.say('Lin', 'Er schreibt mit, ohne aufzusehen. Vielleicht war ich zu hart.');
-          if (h === 'herz') return g.say('Ben', 'Mittagessen, ja? Nicht vergessen.');
-          return g.say('Ben', 'Wenn du rausfindest, wie nah wir an der Grenze liegen, sag Bescheid.');
+          if (h === 'wut') return g.say('Lin', 'He takes notes without looking up. Maybe I was too harsh.');
+          if (h === 'herz') return g.say('Ben', 'Lunch, right? Don\'t forget.');
+          return g.say('Ben', 'If you find out how close we are to the edge, let me know.');
         },
       },
       {
-        name: 'Handy', x: 255, y: 400, w: 32, h: 26,
-        look: 'Mein Handy. Der Bildschirm leuchtet.',
+        name: 'Phone', x: 255, y: 400, w: 32, h: 26,
+        look: 'My phone. The screen is lit.',
         async onClick(g) {
-          await g.say('', 'Eine Mail: „Vielen Dank für Ihre Bewerbung. Aufgrund der hohen Zahl von Bewerbungen (über 70) bitten wir um Geduld.“');
-          await g.say('', 'Darunter eine Schlagzeile: „KI-System findet in einer Nacht, wofür Doktorand:innen Jahre brauchen.“');
-          await g.say('Lin', 'Über siebzig. Und ein Programm, das nicht schlafen muss.');
-          await g.say('', 'Lin legt das Handy mit dem Bildschirm nach unten auf den Tisch.');
+          await g.say('', 'An email: “Thank you for your application. Due to the large number of applications (over 70), we ask for your patience.”');
+          await g.say('', 'Below it, a headline: “AI system finds in one night what takes PhD students years.”');
+          await g.say('Lin', 'Over seventy. And a program that never needs to sleep.');
+          await g.say('', 'Lin places the phone face down on the desk.');
         },
       },
       {
         name: 'Lin', x: 290, y: 345, w: 90, h: 80,
         async onClick(g) {
-          if (!g.flag('wach')) return g.say('Lin', 'Wann habe ich zuletzt einfach nur aus Neugier gerechnet?');
-          return g.say('Lin', 'Der Kaffee hilft. Ein bisschen.');
+          if (!g.flag('wach')) return g.say('Lin', 'When did I last calculate something just out of curiosity?');
+          return g.say('Lin', 'The coffee helps. A little.');
         },
-        look: 'Lin. Erschöpft, aber noch da.',
+        look: 'Lin. Exhausted, but still here.',
       },
       {
         name: 'Thermometer', x: 640, y: 225, w: 90, h: 60,
         visible: (g) => !g.flag('thermometerGenommen'),
-        look: 'Ein altes Thermometer auf dem Pult. Die Skala ist seltsam.',
+        look: 'An old thermometer on the desk. The scale looks strange.',
         async onClick(g) {
-          if (!g.flag('erklaert')) return g.say('Lin', 'Ein Thermometer auf dem Pult. Ich gehe da nicht einfach mitten in der Vorlesung hin.');
+          if (!g.flag('erklaert')) return g.say('Lin', 'A thermometer on the desk. I can\'t just walk up there in the middle of the lecture.');
           g.flag('thermometerGenommen', true);
           g.give('thermometer');
           g.redraw();
-          g.setThermo('2,725 K', '13,8 Mrd. Jahre', { flash: true });
-          await g.say('', 'Lin geht nach vorne und nimmt das Thermometer in die Hand. Es ist kalt.');
-          await g.say('Lin', '2,725 Kelvin. Die Temperatur der kosmischen Hintergrundstrahlung. Und darunter: 13,8 Milliarden Jahre.');
-          await g.say('Lin', 'Es misst nicht diesen Raum. Es misst das Universum.');
+          g.setThermo('2.725 K', '13.8 billion years', { flash: true });
+          await g.say('', 'Lin walks to the front and picks up the thermometer. It is cold.');
+          await g.say('Lin', '2.725 kelvin. The temperature of the cosmic microwave background. And below it: 13.8 billion years.');
+          await g.say('Lin', 'It doesn\'t measure this room. It measures the universe.');
           await vielleichtBlase(g);
         },
       },
       {
-        name: 'Pult', x: 570, y: 285, w: 190, h: 80,
-        look: 'Das Pult des Dozenten. Notizen, Kreide, ein Laptop.',
+        name: 'Desk', x: 570, y: 285, w: 190, h: 80,
+        look: 'The lecturer\'s desk. Notes, chalk, a laptop.',
       },
       {
-        name: 'Flimmernde Blase', x: 398, y: 348, w: 64, h: 64, round: true,
+        name: 'Shimmering bubble', x: 398, y: 348, w: 64, h: 64, round: true,
         visible: (g) => g.flag('blase') && !g.flag('gesprungen'),
-        look: 'Eine Kugel aus Licht. Ihre Wand ist scharf wie eine Kante.',
+        look: 'A sphere of light. Its wall is sharp as an edge.',
         async onClick(g) {
-          const c = await g.choose('Lin', 'Die Blase pulsiert. Sie ist nicht kleiner geworden.', [
-            'Die Hand ausstrecken.',
-            'Zurückweichen.',
+          const c = await g.choose('Lin', 'The bubble pulses. It hasn\'t shrunk.', [
+            'Reach out.',
+            'Step back.',
           ]);
-          if (c === 1) return g.say('Lin', 'Wenn sie kleiner als der kritische Radius wäre, würde sie in sich zusammenfallen. Das tut sie nicht.');
-          await g.say('Lin', 'Größer als der kritische Radius. Sie wächst – und sie nimmt mich mit.');
+          if (c === 1) return g.say('Lin', 'If it were smaller than the critical radius, it would collapse. It doesn\'t.');
+          await g.say('Lin', 'Larger than the critical radius. It\'s growing – and it\'s taking me with it.');
           g.flag('gesprungen', true);
           await g.goto('inflation', { transition: 'bubble', x: 430, y: 380 });
         },

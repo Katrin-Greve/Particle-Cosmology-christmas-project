@@ -76,10 +76,17 @@
       showTextbox(speaker, text);
       el.textbox.classList.add('has-choices');
       el.choices.innerHTML = '';
-      // Optionen: Strings oder { text, tend } – tend zählt automatisch für eine Haltung
+      // Optionen: Strings oder { text, tend } – tend zeigt ein Symbol und zählt für eine Haltung
       options.forEach((opt, i) => {
         const b = document.createElement('button');
-        b.textContent = typeof opt === 'string' ? opt : opt.text;
+        const label = typeof opt === 'string' ? opt : opt.text;
+        if (opt && opt.tend) {
+          b.classList.add('tend', 'tend-' + opt.tend);
+          b.innerHTML = `<span class="tend-icon" title="${TEND_LABEL[opt.tend]}">${TEND_ICON[opt.tend]}</span>`;
+          b.appendChild(document.createTextNode(label));
+        } else {
+          b.textContent = label;
+        }
         b.addEventListener('click', (ev) => {
           ev.stopPropagation();
           el.choices.innerHTML = '';
@@ -127,10 +134,10 @@
           if (c.once && used[key]) return false;
           return !c.if || c.if(api);
         });
-        const idx = await choose(node.speaker, node.text || '', avail.map((c) => c.text));
+        // choose() zeigt das Haltungssymbol an und zählt die Haltung
+        const idx = await choose(node.speaker, node.text || '', avail.map((c) => ({ text: c.text, tend: c.tend })));
         const picked = avail[idx];
         if (picked.once) used[picked.__key] = true;
-        if (picked.tend) tend(picked.tend);
         if (picked.run) await picked.run(api);
         nodeName = picked.next;
       } else {
@@ -158,7 +165,7 @@
   function selectItem(id) {
     selectedItem = id;
     document.body.classList.toggle('item-selected', !!id);
-    el['inv-hint'].textContent = id ? `${GAME.items[id].name} benutzen mit …` : '';
+    el['inv-hint'].textContent = id ? `Use ${GAME.items[id].name} with …` : '';
     renderInventory();
   }
 
@@ -170,7 +177,7 @@
       const d = document.createElement('div');
       d.className = 'inv-item' + (selectedItem === id ? ' selected' : '');
       d.innerHTML = item.icon;
-      d.title = item.name + ' (Linksklick: auswählen · Rechtsklick: ansehen)';
+      d.title = item.name + ' (left click: select · right click: look)';
       d.addEventListener('click', () => {
         if (busy) return;
         // Ausgewählten Gegenstand auf anderen Gegenstand anwenden
@@ -196,12 +203,15 @@
     const fn = (A.combine && A.combine[b]) || (B.combine && B.combine[a]);
     selectItem(null);
     if (fn) await fn(api);
-    else await say('Lin', 'Das passt nicht zusammen.');
+    else await say('Lin', 'Those don\'t go together.');
   }
 
   // ---------- Haltungen ----------
   // g.tend('herz') zählt eine Entscheidung; g.tend() liefert alle Zähler.
   const TENDS = ['wut', 'klug', 'herz'];
+  // Symbole für Haltungsentscheidungen: Faust, Gehirn, Herz
+  const TEND_ICON = { wut: '✊', klug: '🧠', herz: '❤️' };
+  const TEND_LABEL = { wut: 'anger', klug: 'mind', herz: 'heart' };
   function tend(kind) {
     if (!state.tend) state.tend = { wut: 0, klug: 0, herz: 0 };
     if (kind) {
@@ -222,7 +232,7 @@
   function showDebugTend() {
     if (!document.body.classList.contains('debug')) return;
     const t = tend();
-    el['scene-title'].dataset.tend = `  [wut ${t.wut} · klug ${t.klug} · herz ${t.herz}]`;
+    el['scene-title'].dataset.tend = `  [anger ${t.wut} · mind ${t.klug} · heart ${t.herz}]`;
   }
 
   // ---------- Flags ----------
@@ -320,14 +330,14 @@
       selectItem(null);
       const fn = h.onUse && (h.onUse[item] || h.onUse['*']);
       if (fn) return fn(api, item);
-      return say('Lin', `${GAME.items[item].name} und ${h.name}? Nein, das bringt nichts.`);
+      return say('Lin', `${GAME.items[item].name} and ${h.name}? No, that won\'t help.`);
     }
     if (h.onClick) return h.onClick(api);
     return say('Lin', h.look || h.name);
   }
 
   function showLabel(h) {
-    const verb = selectedItem ? `${GAME.items[selectedItem].name} benutzen mit ` : '';
+    const verb = selectedItem ? `Use ${GAME.items[selectedItem].name} with ` : '';
     el['hover-label'].textContent = verb + (h.name || '');
     el['hover-label'].style.left = ((h.x + h.w / 2) / W) * 100 + '%';
     el['hover-label'].style.top = (h.y / H) * 100 + '%';
@@ -366,7 +376,7 @@
       const close = document.createElement('button');
       close.className = 'overlay-close';
       close.textContent = '✕';
-      close.title = 'Schließen';
+      close.title = 'Close';
       const root = document.createElement('div');
       root.className = 'overlay-body';
       const finish = (v) => {
@@ -386,7 +396,7 @@
     const s = GAME.scenes[state.scene];
     if (!has('thermometer')) return;
     if (s.canCool && s.canCool(api) && s.onCool) return s.onCool(api);
-    return say('Lin', s.notYet || 'Noch nicht. Hier gibt es noch etwas zu verstehen.');
+    return say('Lin', s.notYet || 'Not yet. There is still something to understand here.');
   }
 
   // ---------- Übergänge ----------

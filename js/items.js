@@ -16,7 +16,7 @@
     icon: icons.thermometer,
     async onLook(g) {
       const T = document.getElementById('thermo-T').textContent;
-      await g.say('Lin', `Es zeigt ${T}. Nicht die Temperatur des Raums, sondern die des Universums.`);
+      await g.say('Lin', `It reads ${T}. Not the temperature of the room – the temperature of the universe.`);
     },
   };
 })();

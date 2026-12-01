@@ -111,11 +111,11 @@
           <g fill="#f4f4ee" font-family="Comic Sans MS, Segoe Print, cursive">
             <text x="318" y="75" font-size="18">V(φ)</text>
             <text x="540" y="222" font-size="18">φ</text>
-            <text x="300" y="182" font-size="14">wir</text>
+            <text x="306" y="182" font-size="14">us</text>
             <text x="575" y="80" font-size="20">λ(φ) &lt; 0 ?!</text>
-            <text x="575" y="115" font-size="18">metastabil</text>
+            <text x="575" y="115" font-size="18">metastable</text>
             <text x="575" y="155" font-size="20">P ~ e^(−330)</text>
-            <text x="575" y="190" font-size="15">→ passiert (fast) nie</text>
+            <text x="575" y="190" font-size="15">→ (almost) never happens</text>
           </g>
           <circle cx="322" cy="192" r="5" fill="#f2a541"/>`;
     // Uhr
@@ -202,7 +202,7 @@
     } else {
       s += `<circle cx="620" cy="132" r="18" fill="#f2a541" stroke="#fff" stroke-width="3"/>
             <circle cx="614" cy="128" r="2" fill="#222"/><circle cx="626" cy="128" r="2" fill="#222"/>
-            <text x="590" y="190" fill="#c9c1e8" font-size="16" font-family="sans-serif">V(φ) – ein sehr flaches Plateau</text>`;
+            <text x="590" y="190" fill="#c9c1e8" font-size="16" font-family="sans-serif">V(φ) – a very flat plateau</text>`;
     }
     // Lin
     s += lin(220, 300, heiss ? { arms: 'down', color: '#2a1010', face: '#fff3c4' }

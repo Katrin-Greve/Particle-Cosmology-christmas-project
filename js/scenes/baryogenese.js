@@ -6,19 +6,19 @@
   'use strict';
 
   GAME.scenes.baryogenese = {
-    title: 'Baryogenese',
-    epoch: { T: 'hoch (je nach Mechanismus)', t: '≪ 10<sup>−11</sup> s' },
-    background: () => GAME.art.baustelle('Baryogenese', 'Dieser Raum ist noch im Bau.'),
+    title: 'Baryogenesis',
+    epoch: { T: 'high (depends on the mechanism)', t: '≪ 10<sup>−11</sup> s' },
+    background: () => GAME.art.baustelle('Baryogenesis', 'This room is still under construction.'),
 
     async onEnter(g, { first }) {
       if (!first) return;
-      await g.say('', 'Das Plasma ist abgekühlt. Teilchen und Antiteilchen entstehen und vernichten sich, überall, in fast gleicher Zahl.');
-      await g.say('Lin', 'Fast. Wenn es genau gleich viele wären, gäbe es später nichts – keine Sterne, keine Menschen. Keinen Hörsaal.');
-      await g.say('', 'Hier geht es bald weiter.');
+      await g.say('', 'The plasma has cooled. Particles and antiparticles are created and annihilate, everywhere, in almost equal numbers.');
+      await g.say('Lin', 'Almost. If the numbers were exactly equal, there would be nothing later – no stars, no people. No lecture hall.');
+      await g.say('', 'The story continues here soon.');
     },
 
     hotspots: [
-      { name: 'Lin', x: 185, y: 270, w: 80, h: 160, look: 'Ich bin noch da.' },
+      { name: 'Lin', x: 185, y: 270, w: 80, h: 160, look: 'I\'m still here.' },
     ],
   };
 })();

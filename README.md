@@ -1,6 +1,6 @@
-# Lin und der Anfang von allem
+# Lin and the Beginning of Everything
 
-Ein kleines Point-and-Click-Adventure im Browser zur Vorlesung **Particle Cosmology** (WiSe 26/27, Uni Münster) –
+Ein kleines Point-and-Click-Adventure (Spielsprache: Englisch) im Browser zur Vorlesung **Particle Cosmology** (WiSe 26/27, Uni Münster) –
 Weihnachts-Bonusprojekt (Set 11).
 
 Lin sitzt früh morgens in der Kosmologie-Vorlesung, als genau das passiert, was „praktisch nie“ passiert:
@@ -14,12 +14,14 @@ mit Teilchen unterhalten, um Epoche für Epoche zurück nach Hause zu kommen. Ih
 - **Linksklick:** benutzen / reden
 - **Rechtsklick:** ansehen
 - **Gegenstand anwenden:** im Inventar anklicken, dann auf das Ziel klicken
+- **Thermometer oben anklicken:** Universum abkühlen lassen (sobald der Raum gelöst ist)
+- Haltungsentscheidungen sind markiert: ✊ Wut · 🧠 Klugheit · ❤️ Herz
 
 ## Testhilfen
 
 - `index.html?debug` – zeigt die klickbaren Bereiche und die Haltungszähler
 - `index.html?scene=inflation&items=thermometer` – springt direkt in eine Szene (mit Gegenständen)
-- „Neu starten“ oben rechts löscht den Spielstand
+- „Restart“ oben rechts löscht den Spielstand
 
 ## Aufbau
 
