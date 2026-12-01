@@ -1,0 +1,404 @@
+/*
+ * Mini-Engine für das Point-and-Click-Adventure.
+ *
+ * Grundidee:
+ *  - Szenen, Gegenstände und Dialoge sind DATEN (js/scenes/*.js, js/items.js).
+ *  - Die Engine kümmert sich um Darstellung, Klicks, Inventar, Textbox und Spielstand.
+ *  - Skripte in den Szenen sind async-Funktionen, die die Engine-API `g` bekommen:
+ *        async onClick(g) { await g.say('Lin', 'Hallo!'); g.give('kaffee'); }
+ *
+ * Koordinaten: Die Bühne hat ein logisches Format von 960 × 540 (16:9).
+ * Hotspots werden in diesen Einheiten angegeben und automatisch skaliert.
+ */
+(function () {
+  'use strict';
+
+  const W = 960, H = 540;
+  const SAVE_KEY = 'lin-cosmo-save-v1';
+
+  const GAME = (window.GAME = {
+    scenes: {},
+    items: {},
+    dialogues: {},
+    art: {},
+  });
+
+  // ---------- Spielzustand ----------
+  const state = {
+    scene: null,
+    inventory: [],
+    flags: {},
+    visited: {},
+  };
+  let selectedItem = null;
+  let busy = false;
+
+  // ---------- DOM ----------
+  const $ = (id) => document.getElementById(id);
+  const el = {};
+
+  function cacheDom() {
+    ['scene-title', 'thermo', 'thermo-T', 'thermo-t', 'background', 'hotspots',
+     'hover-label', 'transition', 'textbox', 'speaker', 'text', 'choices',
+     'inventory', 'inv-hint', 'stage', 'btn-restart'].forEach((id) => (el[id] = $(id)));
+  }
+
+  // ---------- Textbox ----------
+  // Zeigt eine Zeile Text und wartet auf einen Klick.
+  function say(speaker, text) {
+    return new Promise((resolve) => {
+      showTextbox(speaker, text);
+      el.textbox.classList.remove('has-choices');
+      el.choices.innerHTML = '';
+      const done = (ev) => {
+        if (ev) ev.stopPropagation();
+        el.textbox.removeEventListener('click', done);
+        document.removeEventListener('keydown', onKey);
+        resolve();
+      };
+      const onKey = (ev) => {
+        if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); done(); }
+      };
+      // kurz verzögern, damit der auslösende Klick nicht sofort weiterklickt
+      setTimeout(() => {
+        el.textbox.addEventListener('click', done);
+        document.addEventListener('keydown', onKey);
+      }, 120);
+    });
+  }
+
+  // Zeigt Auswahlmöglichkeiten; liefert den Index der gewählten Option.
+  function choose(speaker, text, options) {
+    return new Promise((resolve) => {
+      showTextbox(speaker, text);
+      el.textbox.classList.add('has-choices');
+      el.choices.innerHTML = '';
+      options.forEach((label, i) => {
+        const b = document.createElement('button');
+        b.textContent = label;
+        b.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          el.choices.innerHTML = '';
+          resolve(i);
+        });
+        el.choices.appendChild(b);
+      });
+    });
+  }
+
+  function showTextbox(speaker, text) {
+    el.textbox.classList.remove('hidden');
+    el.speaker.textContent = speaker || '';
+    el.speaker.className = !speaker ? 'narrator' : speaker === 'Lin' ? 'lin' : 'other';
+    el.text.innerHTML = text;
+  }
+
+  function hideTextbox() {
+    el.textbox.classList.add('hidden');
+    el.choices.innerHTML = '';
+  }
+
+  // ---------- Dialogbäume ----------
+  /*
+   * Ein Dialog ist ein Objekt aus Knoten:
+   *   { start: { speaker, text, next } , frage: { speaker, text, choices: [...] }, ... }
+   * Knotenfelder:
+   *   speaker, text        – was gesagt wird (text darf HTML enthalten)
+   *   next                 – Name des nächsten Knotens (oder 'end')
+   *   choices              – [{ text, next, if?(g), once? }]
+   *   run(g)               – optionales Skript beim Betreten des Knotens
+   */
+  async function runDialogue(dialogue, startNode) {
+    let nodeName = startNode || 'start';
+    const used = state.flags.__usedChoices || (state.flags.__usedChoices = {});
+    while (nodeName && nodeName !== 'end') {
+      const node = dialogue[nodeName];
+      if (!node) { console.warn('Dialogknoten fehlt:', nodeName); break; }
+      if (node.run) await node.run(api);
+      if (node.choices) {
+        const avail = node.choices.filter((c, i) => {
+          const key = dialogue.__id + ':' + nodeName + ':' + i;
+          c.__key = key;
+          if (c.once && used[key]) return false;
+          return !c.if || c.if(api);
+        });
+        const idx = await choose(node.speaker, node.text || '', avail.map((c) => c.text));
+        const picked = avail[idx];
+        if (picked.once) used[picked.__key] = true;
+        if (picked.run) await picked.run(api);
+        nodeName = picked.next;
+      } else {
+        if (node.text) await say(node.speaker, node.text);
+        nodeName = typeof node.next === 'function' ? node.next(api) : node.next;
+      }
+    }
+    save();
+  }
+
+  // ---------- Inventar ----------
+  function give(id) {
+    if (!state.inventory.includes(id)) state.inventory.push(id);
+    renderInventory();
+    save();
+  }
+  function take(id) {
+    state.inventory = state.inventory.filter((x) => x !== id);
+    if (selectedItem === id) selectItem(null);
+    renderInventory();
+    save();
+  }
+  function has(id) { return state.inventory.includes(id); }
+
+  function selectItem(id) {
+    selectedItem = id;
+    document.body.classList.toggle('item-selected', !!id);
+    el['inv-hint'].textContent = id ? `${GAME.items[id].name} benutzen mit …` : '';
+    renderInventory();
+  }
+
+  function renderInventory() {
+    el.inventory.innerHTML = '';
+    state.inventory.forEach((id) => {
+      const item = GAME.items[id];
+      if (!item) return;
+      const d = document.createElement('div');
+      d.className = 'inv-item' + (selectedItem === id ? ' selected' : '');
+      d.innerHTML = item.icon;
+      d.title = item.name + ' (Linksklick: auswählen · Rechtsklick: ansehen)';
+      d.addEventListener('click', () => {
+        if (busy) return;
+        // Ausgewählten Gegenstand auf anderen Gegenstand anwenden
+        if (selectedItem && selectedItem !== id) {
+          return guarded(() => combine(selectedItem, id));
+        }
+        selectItem(selectedItem === id ? null : id);
+      });
+      d.addEventListener('contextmenu', (ev) => {
+        ev.preventDefault();
+        if (busy) return;
+        guarded(async () => {
+          if (item.onLook) await item.onLook(api);
+          else await say('Lin', item.desc || item.name);
+        });
+      });
+      el.inventory.appendChild(d);
+    });
+  }
+
+  async function combine(a, b) {
+    const A = GAME.items[a], B = GAME.items[b];
+    const fn = (A.combine && A.combine[b]) || (B.combine && B.combine[a]);
+    selectItem(null);
+    if (fn) await fn(api);
+    else await say('Lin', 'Das passt nicht zusammen.');
+  }
+
+  // ---------- Flags ----------
+  function flag(name, value) {
+    if (value === undefined) return !!state.flags[name];
+    state.flags[name] = value;
+    save();
+    return value;
+  }
+
+  // ---------- Thermometer (HUD) ----------
+  function setThermo(T, t, opts = {}) {
+    el['thermo-T'].innerHTML = T;
+    el['thermo-t'].innerHTML = t;
+    el.thermo.classList.toggle('hidden-thermo', !has('thermometer') && !opts.always);
+    if (opts.flash) {
+      el.thermo.classList.add('flash');
+      setTimeout(() => el.thermo.classList.remove('flash'), 900);
+    }
+  }
+  function refreshThermo() {
+    const s = GAME.scenes[state.scene];
+    if (!s) return;
+    const ep = typeof s.epoch === 'function' ? s.epoch(api) : s.epoch || {};
+    setThermo(ep.T || '–', ep.t || '–');
+  }
+
+  // ---------- Szenen ----------
+  async function goto(id, opts = {}) {
+    const scene = GAME.scenes[id];
+    if (!scene) throw new Error('Unbekannte Szene: ' + id);
+    if (opts.transition) { hideTextbox(); await playTransition(opts.transition, opts); }
+    state.scene = id;
+    selectItem(null);
+    renderScene();
+    save();
+    const first = !state.visited[id];
+    state.visited[id] = true;
+    if (scene.onEnter) {
+      // Läuft schon ein Skript (z. B. Szenenwechsel aus einem Dialog heraus),
+      // direkt weitermachen – sonst würde guarded() den Aufruf verschlucken.
+      if (busy) await scene.onEnter(api, { first });
+      else await guarded(() => scene.onEnter(api, { first }));
+    }
+  }
+
+  function renderScene() {
+    const s = GAME.scenes[state.scene];
+    el['scene-title'].textContent = s.title || '';
+    const bg = typeof s.background === 'function' ? s.background(api) : s.background;
+    // Hintergrund: SVG-String oder Bildpfad (z. B. 'img/hoersaal.png')
+    el.background.innerHTML = /^\s*</.test(bg) ? bg : `<img src="${bg}" alt="">`;
+    renderHotspots();
+    refreshThermo();
+  }
+
+  function renderHotspots() {
+    const s = GAME.scenes[state.scene];
+    el.hotspots.innerHTML = '';
+    (s.hotspots || []).forEach((h) => {
+      if (h.visible && !h.visible(api)) return;
+      const d = document.createElement('div');
+      d.className = 'hotspot';
+      d.dataset.name = h.name || '';
+      d.setAttribute('aria-label', h.name || '');
+      d.style.left = (h.x / W) * 100 + '%';
+      d.style.top = (h.y / H) * 100 + '%';
+      d.style.width = (h.w / W) * 100 + '%';
+      d.style.height = (h.h / H) * 100 + '%';
+      if (h.round) d.style.borderRadius = '50%';
+      d.addEventListener('mouseenter', () => showLabel(h));
+      d.addEventListener('mouseleave', hideLabel);
+      d.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (busy) return;
+        hideLabel();
+        guarded(() => interact(h));
+      });
+      d.addEventListener('contextmenu', (ev) => {
+        ev.preventDefault();
+        if (busy) return;
+        hideLabel();
+        guarded(() => (h.onLook ? h.onLook(api) : say('Lin', h.look || h.name)));
+      });
+      el.hotspots.appendChild(d);
+    });
+  }
+
+  async function interact(h) {
+    if (selectedItem) {
+      const item = selectedItem;
+      selectItem(null);
+      const fn = h.onUse && (h.onUse[item] || h.onUse['*']);
+      if (fn) return fn(api, item);
+      return say('Lin', `${GAME.items[item].name} und ${h.name}? Nein, das bringt nichts.`);
+    }
+    if (h.onClick) return h.onClick(api);
+    return say('Lin', h.look || h.name);
+  }
+
+  function showLabel(h) {
+    const verb = selectedItem ? `${GAME.items[selectedItem].name} benutzen mit ` : '';
+    el['hover-label'].textContent = verb + (h.name || '');
+    el['hover-label'].style.left = ((h.x + h.w / 2) / W) * 100 + '%';
+    el['hover-label'].style.top = (h.y / H) * 100 + '%';
+    el['hover-label'].style.display = 'block';
+  }
+  function hideLabel() { el['hover-label'].style.display = 'none'; }
+
+  // Verhindert parallele Skripte (z. B. Doppelklicks während eines Dialogs).
+  async function guarded(fn) {
+    if (busy) return;
+    busy = true;
+    document.body.classList.add('busy');
+    try { await fn(); }
+    catch (e) { console.error(e); }
+    finally {
+      busy = false;
+      document.body.classList.remove('busy');
+      hideTextbox();
+      renderHotspots();
+      refreshThermo();
+    }
+  }
+
+  // ---------- Übergänge ----------
+  function playTransition(kind, opts) {
+    return new Promise((resolve) => {
+      const t = el.transition;
+      t.className = '';
+      void t.offsetWidth; // Animation neu starten
+      if (kind === 'bubble') {
+        t.style.setProperty('--bx', ((opts.x ?? W / 2) / W) * 100 + '%');
+        t.style.setProperty('--by', ((opts.y ?? H / 2) / H) * 100 + '%');
+        t.className = 'bubble';
+        setTimeout(() => { resolve(); setTimeout(() => (t.className = 'fade'), 0);
+                           setTimeout(() => (t.className = ''), 1300); }, 2300);
+      } else {
+        t.className = 'fade';
+        setTimeout(resolve, 600);
+        setTimeout(() => (t.className = ''), 1250);
+      }
+    });
+  }
+
+  function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+  // ---------- Speichern / Laden ----------
+  // localStorage kann in manchen Umgebungen fehlen oder werfen → immer try/catch.
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* egal */ }
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      Object.assign(state, JSON.parse(raw));
+      return !!GAME.scenes[state.scene];
+    } catch (e) { return false; }
+  }
+  function resetSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* egal */ }
+  }
+
+  // ---------- Öffentliche API für Szenen-Skripte ----------
+  const api = {
+    say, choose, wait, goto, give, take, has, flag,
+    dialogue: (id, node) => runDialogue(GAME.dialogues[id], node),
+    refresh: () => { renderHotspots(); refreshThermo(); },
+    redraw: () => renderScene(),
+    setThermo,
+    transition: playTransition,
+    get state() { return state; },
+  };
+  GAME.api = api;
+
+  // ---------- Start ----------
+  GAME.start = function (startScene) {
+    cacheDom();
+    // Dialog-IDs merken (für "once"-Auswahlmöglichkeiten)
+    Object.keys(GAME.dialogues).forEach((k) => (GAME.dialogues[k].__id = k));
+
+    const params = new URLSearchParams(location.search);
+    if (params.has('debug')) document.body.classList.add('debug');
+
+    el['btn-restart'].addEventListener('click', () => {
+      if (busy) return;
+      resetSave();
+      location.href = location.pathname + (params.has('debug') ? '?debug' : '');
+    });
+    // Rechtsklick auf der Bühne nicht das Browsermenü öffnen lassen
+    el.stage.addEventListener('contextmenu', (ev) => ev.preventDefault());
+    // Klick ins Leere hebt die Gegenstandsauswahl auf
+    el.stage.addEventListener('click', () => { if (!busy && selectedItem) selectItem(null); });
+
+    // ?scene=inflation springt direkt in eine Szene (zum Testen)
+    const jump = params.get('scene');
+    if (jump && GAME.scenes[jump]) {
+      (params.get('items') || '').split(',').filter(Boolean).forEach((i) => state.inventory.push(i));
+      renderInventory();
+      return goto(jump);
+    }
+    if (load()) {
+      renderInventory();
+      renderScene();
+      return;
+    }
+    renderInventory();
+    goto(startScene);
+  };
+})();

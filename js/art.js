@@ -1,0 +1,190 @@
+/*
+ * Platzhalter-Grafiken im Strichmännchen-Stil, als SVG direkt im Code.
+ * Später können hier einfach eigene Zeichnungen eingesetzt werden:
+ * In der Szene statt background: GAME.art.hoersaal(g) z. B. background: 'img/hoersaal.png'
+ * angeben – die Hotspot-Koordinaten (960 × 540) bleiben gleich.
+ */
+(function () {
+  'use strict';
+  const A = GAME.art;
+
+  const svg = (inner, bg = '#000') =>
+    `<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+       <rect width="960" height="540" fill="${bg}"/>${inner}</svg>`;
+
+  // ---------- Strichmännchen ----------
+  // x,y = Mitte des Kopfes; s = Skalierung
+  function stick(x, y, o = {}) {
+    const s = o.s || 1, c = o.color || '#222', w = 3 * s;
+    const r = 16 * s;
+    let g = `<g stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none">`;
+    g += `<circle cx="${x}" cy="${y}" r="${r}" fill="${o.face || '#fff'}"/>`;
+    const neck = y + r, hip = y + r + 55 * s;
+    g += `<line x1="${x}" y1="${neck}" x2="${x}" y2="${hip}"/>`;
+    // Arme
+    const arm = o.arms || 'down';
+    if (arm === 'down') {
+      g += `<line x1="${x}" y1="${neck + 15 * s}" x2="${x - 22 * s}" y2="${neck + 45 * s}"/>`;
+      g += `<line x1="${x}" y1="${neck + 15 * s}" x2="${x + 22 * s}" y2="${neck + 45 * s}"/>`;
+    } else if (arm === 'point') {
+      g += `<line x1="${x}" y1="${neck + 15 * s}" x2="${x - 22 * s}" y2="${neck + 45 * s}"/>`;
+      g += `<line x1="${x}" y1="${neck + 15 * s}" x2="${x + 40 * s}" y2="${neck - 5 * s}"/>`;
+    } else if (arm === 'desk') {
+      g += `<line x1="${x}" y1="${neck + 15 * s}" x2="${x - 26 * s}" y2="${neck + 30 * s}"/>`;
+      g += `<line x1="${x}" y1="${neck + 15 * s}" x2="${x + 26 * s}" y2="${neck + 30 * s}"/>`;
+    } else if (arm === 'wave') {
+      g += `<line x1="${x}" y1="${neck + 15 * s}" x2="${x - 22 * s}" y2="${neck + 45 * s}"/>`;
+      g += `<line x1="${x}" y1="${neck + 15 * s}" x2="${x + 30 * s}" y2="${neck - 20 * s}"/>`;
+    }
+    // Beine (nur wenn stehend)
+    if (!o.seated) {
+      g += `<line x1="${x}" y1="${hip}" x2="${x - 18 * s}" y2="${hip + 55 * s}"/>`;
+      g += `<line x1="${x}" y1="${hip}" x2="${x + 18 * s}" y2="${hip + 55 * s}"/>`;
+    }
+    // Gesicht
+    if (o.sleep) {
+      g += `<path d="M${x - 8 * s} ${y} q4 4 8 0 M${x + 2 * s} ${y} q4 4 8 0" stroke-width="${2 * s}"/>`;
+    } else {
+      g += `<circle cx="${x - 6 * s}" cy="${y - 3 * s}" r="${1.5 * s}" fill="${c}"/>`;
+      g += `<circle cx="${x + 6 * s}" cy="${y - 3 * s}" r="${1.5 * s}" fill="${c}"/>`;
+      g += o.tired
+        ? `<line x1="${x - 5 * s}" y1="${y + 7 * s}" x2="${x + 5 * s}" y2="${y + 7 * s}" stroke-width="${2 * s}"/>`
+        : `<path d="M${x - 6 * s} ${y + 5 * s} q6 6 12 0" stroke-width="${2 * s}"/>`;
+    }
+    g += '</g>';
+    if (o.extra) g += o.extra;
+    return g;
+  }
+
+  // Lin: Strichmännchen mit langem, geflochtenem Zopf und Schal (Platzhalter!)
+  function lin(x, y, o = {}) {
+    const s = o.s || 1;
+    const hair = '#d9622b';
+    let braid = `<g stroke="${hair}" stroke-width="${5 * s}" stroke-linecap="round" fill="none">
+      <path d="M${x - 14 * s} ${y - 8 * s} q-10 ${-14 * s} ${14 * s} ${-12 * s} q${20 * s} ${-2 * s} ${16 * s} ${14 * s}"/>
+      <path d="M${x + 15 * s} ${y - 2 * s} q${14 * s} ${20 * s} ${4 * s} ${46 * s}"/>
+    </g>
+    <g fill="${hair}">
+      <circle cx="${x + 20 * s}" cy="${y + 16 * s}" r="${3 * s}"/>
+      <circle cx="${x + 18 * s}" cy="${y + 30 * s}" r="${3 * s}"/>
+    </g>`;
+    const scarf = `<path d="M${x - 12 * s} ${y + 18 * s} q${12 * s} ${8 * s} ${24 * s} 0 l${-4 * s} ${18 * s}"
+                     stroke="#3f8f6b" stroke-width="${5 * s}" fill="none" stroke-linecap="round"/>`;
+    return stick(x, y, { ...o, color: o.color || '#1d1d1d' }) + braid + scarf;
+  }
+
+  // ---------- Gegenstände ----------
+  A.icons = {
+    kaffee: `<svg viewBox="0 0 40 40"><path d="M9 12h18l-2 22H11z" fill="#f3efe6" stroke="#333" stroke-width="2"/>
+      <path d="M27 17q7 0 6 7t-8 5" fill="none" stroke="#333" stroke-width="2"/>
+      <path d="M14 8q2-3 0-6M19 8q2-3 0-6" stroke="#bbb" stroke-width="2" fill="none"/>
+      <rect x="10" y="20" width="16" height="5" fill="#7a4a2a"/></svg>`,
+    becher: `<svg viewBox="0 0 40 40"><path d="M9 12h18l-2 22H11z" fill="#f3efe6" stroke="#333" stroke-width="2"/>
+      <path d="M27 17q7 0 6 7t-8 5" fill="none" stroke="#333" stroke-width="2"/></svg>`,
+    thermometer: `<svg viewBox="0 0 40 40"><rect x="16" y="3" width="8" height="26" rx="4" fill="#eee" stroke="#333" stroke-width="2"/>
+      <circle cx="20" cy="31" r="6" fill="#6fc3df" stroke="#333" stroke-width="2"/>
+      <rect x="18.5" y="14" width="3" height="16" fill="#6fc3df"/>
+      <path d="M24 9h4M24 14h3M24 19h4" stroke="#333" stroke-width="1.5"/></svg>`,
+  };
+
+  // ---------- Szene: Hörsaal KP 304 ----------
+  A.hoersaal = function (g) {
+    const f = (n) => g.flag(n);
+    let s = '';
+    // Wand + Boden
+    s += `<rect x="0" y="0" width="960" height="360" fill="#e9e1cf"/>`;
+    s += `<rect x="0" y="360" width="960" height="180" fill="#b79b74"/>`;
+    // Fenster: früher Morgen im Dezember (noch dunkel)
+    s += `<rect x="40" y="60" width="160" height="200" fill="#1c2747" stroke="#555" stroke-width="6"/>
+          <line x1="120" y1="60" x2="120" y2="260" stroke="#555" stroke-width="4"/>
+          <line x1="40" y1="160" x2="200" y2="160" stroke="#555" stroke-width="4"/>
+          <circle cx="80" cy="100" r="2" fill="#fff"/><circle cx="170" cy="85" r="1.5" fill="#fff"/>
+          <circle cx="150" cy="130" r="1.5" fill="#fff"/>
+          <path d="M40 250 q40 -18 80 -6 t80 -4 v20 h-160z" fill="#0d1428"/>`;
+    // Tafel mit Higgs-Potential (metastabil)
+    s += `<rect x="260" y="40" width="500" height="200" fill="#2f4a3a" stroke="#6b4f2d" stroke-width="8"/>
+          <g stroke="#f4f4ee" stroke-width="2.5" fill="none" stroke-linecap="round">
+            <line x1="300" y1="200" x2="560" y2="200"/>
+            <line x1="310" y1="210" x2="310" y2="60"/>
+            <path d="M310 195 q40 -5 70 -30 q25 -20 45 0 q30 28 50 45 q20 18 60 25"/>
+          </g>
+          <g fill="#f4f4ee" font-family="Comic Sans MS, Segoe Print, cursive">
+            <text x="318" y="75" font-size="18">V(φ)</text>
+            <text x="540" y="222" font-size="18">φ</text>
+            <text x="300" y="182" font-size="14">wir</text>
+            <text x="575" y="80" font-size="20">λ(φ) &lt; 0 ?!</text>
+            <text x="575" y="115" font-size="18">metastabil</text>
+            <text x="575" y="155" font-size="20">P ~ e^(−330)</text>
+            <text x="575" y="190" font-size="15">→ passiert (fast) nie</text>
+          </g>
+          <circle cx="322" cy="192" r="5" fill="#f2a541"/>`;
+    // Uhr
+    s += `<circle cx="850" cy="80" r="34" fill="#fff" stroke="#333" stroke-width="4"/>
+          <line x1="850" y1="80" x2="858" y2="60" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+          <line x1="850" y1="80" x2="850" y2="54" stroke="#333" stroke-width="2.5" stroke-linecap="round"
+                transform="rotate(102 850 80)"/>
+          <text x="822" y="138" font-size="14" fill="#555" font-family="sans-serif">KP 304</text>`;
+    // Dozent (Strichmännchen) an der Tafel
+    s += stick(470, 250, { arms: 'point', color: '#222' });
+    // Pult mit Thermometer
+    s += `<rect x="580" y="285" width="170" height="80" fill="#8a6a45" stroke="#5a4229" stroke-width="4"/>
+          <rect x="570" y="275" width="190" height="14" fill="#6e5236"/>`;
+    if (!f('thermometerGenommen')) {
+      s += `<g transform="translate(690 238) rotate(70)">
+              <rect x="0" y="0" width="10" height="44" rx="5" fill="#eee" stroke="#333" stroke-width="2"/>
+              <circle cx="5" cy="46" r="8" fill="#6fc3df" stroke="#333" stroke-width="2"/></g>`;
+    }
+    // Sitzreihen
+    s += `<rect x="0" y="420" width="960" height="26" fill="#6e5236"/>
+          <rect x="0" y="446" width="960" height="94" fill="#8a6a45"/>`;
+    // Sitznachbar Ben, schläft auf dem Tisch
+    s += stick(150, 392, { seated: true, sleep: true, arms: 'desk', color: '#333' });
+    s += `<text x="170" y="360" font-size="22" fill="#777" font-family="sans-serif">z z z</text>`;
+    if (!f('kaffeeGenommen')) {
+      s += `<path d="M215 400h22l-2 22h-18z" fill="#f3efe6" stroke="#333" stroke-width="2"/>
+            <path d="M237 405q7 0 6 6t-7 5" fill="none" stroke="#333" stroke-width="2"/>
+            <path d="M222 394q2 -4 0 -8M229 394q2 -4 0 -8" stroke="#aaa" stroke-width="2" fill="none"/>`;
+    }
+    // Lin
+    s += lin(330, 380, { seated: true, arms: 'desk', tired: !f('wach') });
+    // Tunnelblase
+    if (f('blase') && !f('gesprungen')) {
+      s += `<defs><radialGradient id="bub"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#c9f4ff"/>
+              <stop offset=".8" stop-color="#5b3fb0" stop-opacity=".85"/><stop offset="1" stop-color="#1a0f3a" stop-opacity=".2"/></radialGradient></defs>
+            <circle cx="430" cy="380" r="26" fill="url(#bub)">
+              <animate attributeName="r" values="22;30;22" dur="1.6s" repeatCount="indefinite"/></circle>`;
+    }
+    return svg(s, '#e9e1cf');
+  };
+
+  // ---------- Szene: Inflation (Platzhalter) ----------
+  A.inflation = function (g) {
+    let s = '';
+    // expandierendes Gitter
+    s += `<g stroke="#3b2f7a" stroke-width="1.5">`;
+    for (let i = -12; i <= 12; i++) {
+      s += `<line x1="480" y1="270" x2="${480 + i * 120}" y2="560"/>`;
+      s += `<line x1="480" y1="270" x2="${480 + i * 120}" y2="-20"/>`;
+    }
+    for (let k = 1; k <= 7; k++) {
+      const d = Math.pow(1.7, k) * 6;
+      s += `<rect x="${480 - d * 1.8}" y="${270 - d}" width="${d * 3.6}" height="${d * 2}" fill="none"/>`;
+    }
+    s += `</g>`;
+    // Potential mit Plateau und Kugel (Inflaton)
+    s += `<path d="M560 150 h220 q60 0 90 120 q20 70 60 70" stroke="#f4f4ee" stroke-width="4" fill="none"/>
+          <circle cx="620" cy="132" r="18" fill="#f2a541" stroke="#fff" stroke-width="3"/>
+          <circle cx="614" cy="128" r="2" fill="#222"/><circle cx="626" cy="128" r="2" fill="#222"/>
+          <path d="M613 137 q7 5 14 0" stroke="#222" stroke-width="2" fill="none"/>
+          <text x="590" y="190" fill="#c9c1e8" font-size="16" font-family="sans-serif">V(φ) – ein sehr flaches Plateau</text>`;
+    // Lin
+    s += lin(220, 300, { arms: 'wave', color: '#f3efe6', face: '#2a2440' });
+    // Schild
+    s += `<g transform="translate(660 440)">
+            <rect width="250" height="70" rx="6" fill="#f2a541"/>
+            <text x="16" y="30" font-size="18" font-weight="700" fill="#222" font-family="sans-serif">🚧 Raum im Bau</text>
+            <text x="16" y="54" font-size="14" fill="#222" font-family="sans-serif">Inflation – Inhalt folgt</text>
+          </g>`;
+    return svg(s, '#0b0818');
+  };
+})();

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lin und der Anfang von allem</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game">
+    <header id="topbar">
+      <div id="scene-title"></div>
+      <div id="thermo" title="Lins Thermometer – zeigt die Temperatur des Universums">
+        <span class="thermo-icon">🌡</span>
+        <span class="thermo-label">T</span> <span id="thermo-T">–</span>
+        <span class="thermo-sep">·</span>
+        <span class="thermo-label">t</span> <span id="thermo-t">–</span>
+      </div>
+      <div id="menu">
+        <button id="btn-restart" title="Spiel neu starten">Neu starten</button>
+      </div>
+    </header>
+
+    <main id="stage">
+      <div id="background"></div>
+      <div id="hotspots"></div>
+      <div id="hover-label"></div>
+      <div id="transition"></div>
+    </main>
+
+    <section id="textbox" class="hidden">
+      <div id="speaker"></div>
+      <div id="text"></div>
+      <div id="choices"></div>
+      <div id="continue-hint">▼ klicken</div>
+    </section>
+
+    <footer id="inventory-bar">
+      <div class="inv-title">Inventar</div>
+      <div id="inventory"></div>
+      <div id="inv-hint"></div>
+    </footer>
+  </div>
+
+  <!-- Reihenfolge wichtig: Engine zuerst, dann Grafik, Gegenstände, Szenen, Start.
+       Bewusst klassische Skripte (keine ES-Module), damit index.html auch per
+       Doppelklick (file://) ohne Server läuft. -->
+  <script src="js/engine.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/items.js"></script>
+  <script src="js/scenes/hoersaal.js"></script>
+  <script src="js/scenes/inflation.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

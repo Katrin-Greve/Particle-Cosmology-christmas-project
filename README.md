@@ -1,2 +1,54 @@
-# Particle-Cosmology-christmas-project
-This is going to be a html point and click adventure with the topics of this year particle cosmology class
+# Lin und der Anfang von allem
+
+Ein kleines Point-and-Click-Adventure im Browser zur Vorlesung **Particle Cosmology** (WiSe 26/27, Uni Münster) –
+Weihnachts-Bonusprojekt (Set 11).
+
+Lin sitzt früh morgens in der Kosmologie-Vorlesung, als genau das passiert, was „praktisch nie“ passiert:
+Neben ihr nukleiert eine Blase des wahren Vakuums. Plötzlich steht sie am Anfang des Universums und muss sich
+mit Teilchen unterhalten, um Epoche für Epoche zurück nach Hause zu kommen. Ihr Thermometer ist ihre Zeitmaschine.
+
+## Spielen
+
+`index.html` im Browser öffnen – per Doppelklick, ohne Server oder Installation.
+
+- **Linksklick:** benutzen / reden
+- **Rechtsklick:** ansehen
+- **Gegenstand anwenden:** im Inventar anklicken, dann auf das Ziel klicken
+
+## Testhilfen
+
+- `index.html?debug` – zeigt die klickbaren Bereiche
+- `index.html?scene=inflation&items=thermometer` – springt direkt in eine Szene (mit Gegenständen)
+- „Neu starten“ oben rechts löscht den Spielstand
+
+## Aufbau
+
+```
+index.html            Seite
+css/style.css         Aussehen
+js/engine.js          Mini-Engine: Szenen, Hotspots, Inventar, Dialoge, Thermometer, Speichern
+js/art.js             Platzhalter-Grafiken (SVG, Strichmännchen) + Inventar-Icons
+js/items.js           Gegenstände
+js/scenes/*.js        eine Datei pro Raum (Hintergrund, Hotspots, Dialoge, Rätsel)
+js/main.js            Start
+```
+
+### Neuen Raum anlegen
+
+1. `js/scenes/<raum>.js` anlegen (Vorlage: `inflation.js`) und in `index.html` vor `main.js` einbinden.
+2. `GAME.scenes.<raum> = { title, epoch: { T, t }, background, hotspots: [...] }`
+3. Hotspots in Koordinaten der 960 × 540-Bühne angeben (`?debug` hilft beim Ausrichten).
+4. Hintergrund kann ein SVG-String oder ein Bild sein (`background: 'img/<raum>.png'`).
+
+### Skript-API (in `onClick`, `onUse`, `onEnter`, Dialogknoten)
+
+| Aufruf | Wirkung |
+|---|---|
+| `await g.say(sprecher, text)` | Textzeile zeigen, auf Klick warten |
+| `await g.choose(sprecher, text, [optionen])` | Auswahl, liefert Index |
+| `await g.dialogue(id)` | Dialogbaum aus `GAME.dialogues[id]` abspielen |
+| `g.give(id)` / `g.take(id)` / `g.has(id)` | Inventar |
+| `g.flag(name)` / `g.flag(name, wert)` | Spielzustand lesen / setzen |
+| `await g.goto(szene, { transition: 'fade' \| 'bubble' })` | Raumwechsel |
+| `g.setThermo(T, t, { flash })` | Thermometer-Anzeige |
+| `g.redraw()` | Szene neu zeichnen (nach Zustandsänderung) |

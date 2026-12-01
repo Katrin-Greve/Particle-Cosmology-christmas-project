@@ -1,0 +1,194 @@
+/* ---------- Grundlayout ---------- */
+:root {
+  --bg: #14121a;
+  --panel: #1f1c28;
+  --panel-2: #2a2636;
+  --ink: #f3efe6;
+  --muted: #a49db3;
+  --accent: #f2a541;      /* warmes Orange – Lins Farbe */
+  --accent-2: #6fc3df;    /* kühles Blau – Physik/HUD */
+  --stage-w: 960;
+  --stage-h: 540;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#game {
+  width: min(100vw, calc((100vh - 250px) * 16 / 9), 1280px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel-2);
+  border: 1px solid #423c52;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+
+/* ---------- Kopfzeile mit Thermometer ---------- */
+#topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+#scene-title { font-weight: 600; letter-spacing: .02em; }
+#thermo {
+  font-family: "Consolas", "DejaVu Sans Mono", monospace;
+  color: var(--accent-2);
+  background: #12101a;
+  border: 1px solid #2f3b48;
+  border-radius: 6px;
+  padding: 3px 10px;
+  white-space: nowrap;
+  transition: box-shadow .4s;
+}
+#thermo.flash { box-shadow: 0 0 14px var(--accent-2); }
+#thermo.hidden-thermo { visibility: hidden; }
+.thermo-label { color: var(--muted); }
+.thermo-sep { color: #555; margin: 0 4px; }
+
+/* ---------- Bühne ---------- */
+#stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  user-select: none;
+}
+#background, #background svg, #background img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#hotspots { position: absolute; inset: 0; }
+
+.hotspot {
+  position: absolute;
+  cursor: pointer;
+  border-radius: 8px;
+  /* unsichtbar – nur beim Debuggen (?debug) sichtbar */
+}
+.hotspot:hover { outline: 2px dashed rgba(242,165,65,.0); }
+body.debug .hotspot { outline: 1px dashed rgba(242,165,65,.8); background: rgba(242,165,65,.08); }
+
+body.item-selected #stage, body.item-selected .hotspot { cursor: crosshair; }
+
+#hover-label {
+  position: absolute;
+  pointer-events: none;
+  padding: 3px 8px;
+  background: rgba(10, 8, 16, .85);
+  border: 1px solid #423c52;
+  border-radius: 5px;
+  font-size: 14px;
+  white-space: nowrap;
+  transform: translate(-50%, -130%);
+  display: none;
+  z-index: 5;
+}
+
+/* Übergänge zwischen Szenen */
+#transition {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+#transition.fade { background: #000; animation: fade 1.2s ease-in-out; }
+@keyframes fade { 0% {opacity:0} 50% {opacity:1} 100% {opacity:0} }
+
+#transition.bubble::before {
+  content: "";
+  position: absolute;
+  left: var(--bx, 50%);
+  top: var(--by, 50%);
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, #ffffff 0%, #c9f4ff 25%, #3b2b7a 70%, #05030c 100%);
+  box-shadow: 0 0 40px 10px #b7e9ff;
+  animation: bubble 2.4s ease-in forwards;
+}
+@keyframes bubble {
+  0%   { transform: translate(-50%, -50%) scale(0); }
+  30%  { transform: translate(-50%, -50%) scale(4); }
+  100% { transform: translate(-50%, -50%) scale(160); }
+}
+
+/* ---------- Textbox / Dialoge ---------- */
+#textbox {
+  position: relative;
+  min-height: 92px;
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 10px 14px 22px;
+  cursor: pointer;
+}
+#textbox.hidden { visibility: hidden; }
+#speaker { color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+#speaker.lin { color: var(--accent); }
+#speaker.other { color: var(--accent-2); }
+#speaker.narrator { color: var(--muted); font-style: italic; }
+#text { line-height: 1.45; }
+#choices { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+#choices button { text-align: left; }
+#choices button::before { content: "› "; color: var(--accent); }
+#continue-hint {
+  position: absolute; right: 12px; bottom: 4px;
+  font-size: 12px; color: var(--muted);
+  animation: blink 1.2s infinite;
+}
+#textbox.has-choices #continue-hint { display: none; }
+@keyframes blink { 50% { opacity: .3; } }
+
+/* ---------- Inventar ---------- */
+#inventory-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 6px 12px;
+  min-height: 62px;
+}
+.inv-title { color: var(--muted); font-size: 13px; }
+#inventory { display: flex; gap: 8px; flex: 1; }
+.inv-item {
+  width: 50px; height: 50px;
+  display: grid; place-items: center;
+  background: var(--panel-2);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 26px;
+}
+.inv-item svg { width: 40px; height: 40px; }
+.inv-item:hover { border-color: #5a5270; }
+.inv-item.selected { border-color: var(--accent); box-shadow: 0 0 8px var(--accent); }
+#inv-hint { color: var(--muted); font-size: 13px; text-align: right; }
+
+/* Während Dialogen keine Klicks auf die Bühne */
+body.busy #hotspots { pointer-events: none; }
