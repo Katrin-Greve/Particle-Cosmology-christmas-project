@@ -8,7 +8,7 @@
   GAME.dialogues.inflaton = {
     start: {
       speaker: 'Inflaton',
-      text: 'Pssst. Ich rolle gerade. Gaaanz langsam.',
+      text: 'Du bist hier. Das ist ungewöhnlich. Ich rolle – sehr langsam.',
       next: 'menu',
     },
     menu: {
@@ -33,7 +33,7 @@
     },
     heim: {
       speaker: 'Inflaton',
-      text: 'Nach Hause? Da liegen noch rund 13,8 Milliarden Jahre Abkühlung vor dir. (Dieser Raum ist noch im Bau – bald geht es hier weiter!)',
+      text: 'Zwischen dir und deinem Hörsaal liegen 13,8 Milliarden Jahre Abkühlung. Der Weg führt durch jede Epoche. (Dieser Raum ist noch im Bau.)',
       next: 'menu',
     },
   };
@@ -55,7 +55,7 @@
     hotspots: [
       {
         name: 'Kugel auf dem Plateau', x: 595, y: 108, w: 50, h: 50, round: true,
-        look: 'Eine Kugel, die auf einem fast flachen Potential liegt. Sie lächelt.',
+        look: 'Eine leuchtende Kugel auf einem fast flachen Potential.',
         onClick: (g) => g.dialogue('inflaton'),
       },
       {
@@ -64,7 +64,7 @@
       },
       {
         name: 'Lin (ich)', x: 185, y: 270, w: 80, h: 160,
-        look: 'Das bin ich. Noch in einem Stück.',
+        look: 'Ich bin noch da. Irgendwie.',
       },
       {
         name: 'Schild', x: 660, y: 440, w: 250, h: 70,

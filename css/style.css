@@ -52,6 +52,7 @@ button:hover { border-color: var(--accent); }
   padding: 6px 12px;
 }
 #scene-title { font-weight: 600; letter-spacing: .02em; }
+body.debug #scene-title::after { content: attr(data-tend); color: var(--muted); font-weight: 400; }
 #thermo {
   font-family: "Consolas", "DejaVu Sans Mono", monospace;
   color: var(--accent-2);

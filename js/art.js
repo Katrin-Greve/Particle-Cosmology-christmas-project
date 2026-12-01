@@ -137,14 +137,16 @@
     // Sitzreihen
     s += `<rect x="0" y="420" width="960" height="26" fill="#6e5236"/>
           <rect x="0" y="446" width="960" height="94" fill="#8a6a45"/>`;
-    // Sitznachbar Ben, schläft auf dem Tisch
-    s += stick(150, 392, { seated: true, sleep: true, arms: 'desk', color: '#333' });
-    s += `<text x="170" y="360" font-size="22" fill="#777" font-family="sans-serif">z z z</text>`;
-    if (!f('kaffeeGenommen')) {
-      s += `<path d="M215 400h22l-2 22h-18z" fill="#f3efe6" stroke="#333" stroke-width="2"/>
-            <path d="M237 405q7 0 6 6t-7 5" fill="none" stroke="#333" stroke-width="2"/>
-            <path d="M222 394q2 -4 0 -8M229 394q2 -4 0 -8" stroke="#aaa" stroke-width="2" fill="none"/>`;
-    }
+    // Sitznachbar Ben – ebenfalls übermüdet
+    s += stick(150, 392, { seated: true, tired: true, arms: 'desk', color: '#333' });
+    // Kaffeebecher: erst bei Ben, später bei Lin
+    const cup = (x) => `<path d="M${x} 400h22l-2 22h-18z" fill="#f3efe6" stroke="#333" stroke-width="2"/>
+            <path d="M${x + 22} 405q7 0 6 6t-7 5" fill="none" stroke="#333" stroke-width="2"/>`;
+    s += cup(196);
+    s += f('kaffee') ? cup(372) : cup(222);
+    // Handy vor Lin (leuchtet)
+    s += `<rect x="262" y="408" width="18" height="12" rx="2" fill="#2b3550" stroke="#111" stroke-width="2"/>
+          <rect x="265" y="410" width="12" height="8" fill="#9fd3ff" opacity=".85"/>`;
     // Lin
     s += lin(330, 380, { seated: true, arms: 'desk', tired: !f('wach') });
     // Tunnelblase
@@ -175,14 +177,14 @@
     s += `<path d="M560 150 h220 q60 0 90 120 q20 70 60 70" stroke="#f4f4ee" stroke-width="4" fill="none"/>
           <circle cx="620" cy="132" r="18" fill="#f2a541" stroke="#fff" stroke-width="3"/>
           <circle cx="614" cy="128" r="2" fill="#222"/><circle cx="626" cy="128" r="2" fill="#222"/>
-          <path d="M613 137 q7 5 14 0" stroke="#222" stroke-width="2" fill="none"/>
+          
           <text x="590" y="190" fill="#c9c1e8" font-size="16" font-family="sans-serif">V(φ) – ein sehr flaches Plateau</text>`;
     // Lin
     s += lin(220, 300, { arms: 'wave', color: '#f3efe6', face: '#2a2440' });
     // Schild
     s += `<g transform="translate(660 440)">
             <rect width="250" height="70" rx="6" fill="#f2a541"/>
-            <text x="16" y="30" font-size="18" font-weight="700" fill="#222" font-family="sans-serif">🚧 Raum im Bau</text>
+            <text x="16" y="30" font-size="18" font-weight="700" fill="#222" font-family="sans-serif">Raum im Bau</text>
             <text x="16" y="54" font-size="14" fill="#222" font-family="sans-serif">Inflation – Inhalt folgt</text>
           </g>`;
     return svg(s, '#0b0818');

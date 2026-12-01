@@ -29,6 +29,9 @@
     inventory: [],
     flags: {},
     visited: {},
+    // Lins Haltungen: Jede Entscheidung zählt für eine davon.
+    // Was am Ende überwiegt, bestimmt den Ausgang der Geschichte.
+    tend: { wut: 0, klug: 0, herz: 0 },
   };
   let selectedItem = null;
   let busy = false;
@@ -73,12 +76,14 @@
       showTextbox(speaker, text);
       el.textbox.classList.add('has-choices');
       el.choices.innerHTML = '';
-      options.forEach((label, i) => {
+      // Optionen: Strings oder { text, tend } – tend zählt automatisch für eine Haltung
+      options.forEach((opt, i) => {
         const b = document.createElement('button');
-        b.textContent = label;
+        b.textContent = typeof opt === 'string' ? opt : opt.text;
         b.addEventListener('click', (ev) => {
           ev.stopPropagation();
           el.choices.innerHTML = '';
+          if (opt && opt.tend) tend(opt.tend);
           resolve(i);
         });
         el.choices.appendChild(b);
@@ -125,6 +130,7 @@
         const idx = await choose(node.speaker, node.text || '', avail.map((c) => c.text));
         const picked = avail[idx];
         if (picked.once) used[picked.__key] = true;
+        if (picked.tend) tend(picked.tend);
         if (picked.run) await picked.run(api);
         nodeName = picked.next;
       } else {
@@ -193,9 +199,36 @@
     else await say('Lin', 'Das passt nicht zusammen.');
   }
 
+  // ---------- Haltungen ----------
+  // g.tend('herz') zählt eine Entscheidung; g.tend() liefert alle Zähler.
+  const TENDS = ['wut', 'klug', 'herz'];
+  function tend(kind) {
+    if (!state.tend) state.tend = { wut: 0, klug: 0, herz: 0 };
+    if (kind) {
+      if (!TENDS.includes(kind)) throw new Error('Unbekannte Haltung: ' + kind);
+      state.tend[kind]++;
+      save();
+      showDebugTend();
+    }
+    return { ...state.tend };
+  }
+  // Welche Haltung überwiegt? Bei Gleichstand: null (gemischtes Ende).
+  function dominant() {
+    const t = tend();
+    const max = Math.max(t.wut, t.klug, t.herz);
+    const top = TENDS.filter((k) => t[k] === max);
+    return top.length === 1 ? top[0] : null;
+  }
+  function showDebugTend() {
+    if (!document.body.classList.contains('debug')) return;
+    const t = tend();
+    el['scene-title'].dataset.tend = `  [wut ${t.wut} · klug ${t.klug} · herz ${t.herz}]`;
+  }
+
   // ---------- Flags ----------
   function flag(name, value) {
-    if (value === undefined) return !!state.flags[name];
+    // Lesen: liefert den gespeicherten Wert (true, Text, Zahl …) oder false
+    if (value === undefined) return state.flags[name] ?? false;
     state.flags[name] = value;
     save();
     return value;
@@ -240,6 +273,7 @@
   function renderScene() {
     const s = GAME.scenes[state.scene];
     el['scene-title'].textContent = s.title || '';
+    showDebugTend();
     const bg = typeof s.background === 'function' ? s.background(api) : s.background;
     // Hintergrund: SVG-String oder Bildpfad (z. B. 'img/hoersaal.png')
     el.background.innerHTML = /^\s*</.test(bg) ? bg : `<img src="${bg}" alt="">`;
@@ -357,7 +391,7 @@
 
   // ---------- Öffentliche API für Szenen-Skripte ----------
   const api = {
-    say, choose, wait, goto, give, take, has, flag,
+    say, choose, wait, goto, give, take, has, flag, tend, dominant,
     dialogue: (id, node) => runDialogue(GAME.dialogues[id], node),
     refresh: () => { renderHotspots(); refreshThermo(); },
     redraw: () => renderScene(),
