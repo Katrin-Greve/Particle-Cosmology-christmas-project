@@ -159,34 +159,66 @@
     return svg(s, '#e9e1cf');
   };
 
-  // ---------- Szene: Inflation (Platzhalter) ----------
+  // ---------- Szene: Inflation ----------
   A.inflation = function (g) {
+    const heiss = g.flag('reheating');
     let s = '';
-    // expandierendes Gitter
-    s += `<g stroke="#3b2f7a" stroke-width="1.5">`;
-    for (let i = -12; i <= 12; i++) {
-      s += `<line x1="480" y1="270" x2="${480 + i * 120}" y2="560"/>`;
-      s += `<line x1="480" y1="270" x2="${480 + i * 120}" y2="-20"/>`;
+    if (heiss) {
+      // Nach dem Reheating: heißes Plasma
+      s += `<defs><radialGradient id="plasma" cx="50%" cy="50%" r="75%">
+              <stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f29a3a"/>
+              <stop offset="1" stop-color="#7a1f1f"/></radialGradient></defs>
+            <rect width="960" height="540" fill="url(#plasma)"/>`;
+      // viele kleine Teilchen
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      for (let i = 0; i < 160; i++) {
+        s += `<circle cx="${rnd() * 960}" cy="${rnd() * 540}" r="${1.5 + rnd() * 2.5}" fill="#fff" opacity="${0.4 + rnd() * 0.5}"/>`;
+      }
+    } else {
+      // expandierendes Gitter
+      s += `<g stroke="#3b2f7a" stroke-width="1.5">`;
+      for (let i = -12; i <= 12; i++) {
+        s += `<line x1="480" y1="270" x2="${480 + i * 120}" y2="560"/>`;
+        s += `<line x1="480" y1="270" x2="${480 + i * 120}" y2="-20"/>`;
+      }
+      for (let k = 1; k <= 7; k++) {
+        const d = Math.pow(1.7, k) * 6;
+        s += `<rect x="${480 - d * 1.8}" y="${270 - d}" width="${d * 3.6}" height="${d * 2}" fill="none"/>`;
+      }
+      s += `</g>`;
+      // zwei weit entfernte, gleich warme Regionen
+      const region = (x, y, label) => `
+        <circle cx="${x}" cy="${y}" r="34" fill="#f2a541" opacity=".25"/>
+        <circle cx="${x}" cy="${y}" r="20" fill="#f2a541" opacity=".7"/>
+        <text x="${x}" y="${y + 56}" fill="#c9c1e8" font-size="14" text-anchor="middle" font-family="sans-serif">${label}</text>`;
+      s += region(90, 90, 'Region A') + region(860, 470, 'Region B');
     }
-    for (let k = 1; k <= 7; k++) {
-      const d = Math.pow(1.7, k) * 6;
-      s += `<rect x="${480 - d * 1.8}" y="${270 - d}" width="${d * 3.6}" height="${d * 2}" fill="none"/>`;
-    }
-    s += `</g>`;
     // Potential mit Plateau und Kugel (Inflaton)
-    s += `<path d="M560 150 h220 q60 0 90 120 q20 70 60 70" stroke="#f4f4ee" stroke-width="4" fill="none"/>
-          <circle cx="620" cy="132" r="18" fill="#f2a541" stroke="#fff" stroke-width="3"/>
-          <circle cx="614" cy="128" r="2" fill="#222"/><circle cx="626" cy="128" r="2" fill="#222"/>
-          
-          <text x="590" y="190" fill="#c9c1e8" font-size="16" font-family="sans-serif">V(φ) – ein sehr flaches Plateau</text>`;
+    const line = heiss ? '#3a1010' : '#f4f4ee';
+    s += `<path d="M560 150 h220 q60 0 90 120 q20 70 60 70" stroke="${line}" stroke-width="4" fill="none"/>`;
+    if (heiss) {
+      s += `<circle cx="918" cy="322" r="14" fill="#f2a541" stroke="#3a1010" stroke-width="3" opacity=".5"/>`;
+    } else {
+      s += `<circle cx="620" cy="132" r="18" fill="#f2a541" stroke="#fff" stroke-width="3"/>
+            <circle cx="614" cy="128" r="2" fill="#222"/><circle cx="626" cy="128" r="2" fill="#222"/>
+            <text x="590" y="190" fill="#c9c1e8" font-size="16" font-family="sans-serif">V(φ) – ein sehr flaches Plateau</text>`;
+    }
     // Lin
-    s += lin(220, 300, { arms: 'wave', color: '#f3efe6', face: '#2a2440' });
-    // Schild
-    s += `<g transform="translate(660 440)">
-            <rect width="250" height="70" rx="6" fill="#f2a541"/>
-            <text x="16" y="30" font-size="18" font-weight="700" fill="#222" font-family="sans-serif">Raum im Bau</text>
-            <text x="16" y="54" font-size="14" fill="#222" font-family="sans-serif">Inflation – Inhalt folgt</text>
-          </g>`;
+    s += lin(220, 300, heiss ? { arms: 'down', color: '#2a1010', face: '#fff3c4' }
+                             : { arms: 'down', color: '#f3efe6', face: '#2a2440' });
     return svg(s, '#0b0818');
+  };
+
+  // ---------- Szene: Baryogenese (Platzhalter) ----------
+  A.baustelle = function (title, sub) {
+    let s = `<rect width="960" height="540" fill="#1a0d0d"/>`;
+    s += lin(220, 300, { arms: 'down', color: '#f3efe6', face: '#2a2440' });
+    s += `<g transform="translate(380 220)">
+            <rect width="420" height="100" rx="8" fill="#f2a541"/>
+            <text x="24" y="44" font-size="24" font-weight="700" fill="#222" font-family="sans-serif">${title}</text>
+            <text x="24" y="76" font-size="16" fill="#222" font-family="sans-serif">${sub}</text>
+          </g>`;
+    return svg(s, '#1a0d0d');
   };
 })();

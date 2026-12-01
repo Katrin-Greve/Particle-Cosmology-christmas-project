@@ -63,7 +63,10 @@ body.debug #scene-title::after { content: attr(data-tend); color: var(--muted); 
   white-space: nowrap;
   transition: box-shadow .4s;
 }
+#thermo { cursor: pointer; }
 #thermo.flash { box-shadow: 0 0 14px var(--accent-2); }
+#thermo.ready { border-color: var(--accent); animation: pulse 1.6s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 12px var(--accent); } }
 #thermo.hidden-thermo { visibility: hidden; }
 .thermo-label { color: var(--muted); }
 .thermo-sep { color: #555; margin: 0 4px; }
@@ -193,3 +196,26 @@ body.item-selected #stage, body.item-selected .hotspot { cursor: crosshair; }
 
 /* Während Dialogen keine Klicks auf die Bühne */
 body.busy #hotspots { pointer-events: none; }
+
+/* ---------- Overlay für Minispiele ---------- */
+#overlay {
+  position: absolute;
+  inset: 4%;
+  z-index: 8;
+  background: rgba(14, 11, 24, .96);
+  border: 1px solid #423c52;
+  border-radius: 10px;
+  padding: 18px 22px;
+  overflow: auto;
+}
+#overlay.hidden { display: none; }
+.overlay-close { position: absolute; top: 8px; right: 10px; }
+.overlay-body { height: 100%; display: flex; flex-direction: column; gap: 10px; }
+.overlay-body h2 { margin: 0; font-size: 20px; color: var(--accent); }
+.overlay-body p { margin: 0; line-height: 1.45; }
+.overlay-body svg { flex: 1; min-height: 0; width: 100%; }
+.overlay-body input[type=range] { width: 100%; accent-color: var(--accent); }
+.overlay-row { display: flex; align-items: center; gap: 14px; }
+.overlay-row .val { font-family: Consolas, monospace; color: var(--accent-2); min-width: 220px; }
+.overlay-ok { align-self: flex-end; }
+.overlay-ok:disabled { opacity: .4; cursor: default; }

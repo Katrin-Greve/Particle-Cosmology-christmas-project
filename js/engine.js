@@ -43,7 +43,7 @@
   function cacheDom() {
     ['scene-title', 'thermo', 'thermo-T', 'thermo-t', 'background', 'hotspots',
      'hover-label', 'transition', 'textbox', 'speaker', 'text', 'choices',
-     'inventory', 'inv-hint', 'stage', 'btn-restart'].forEach((id) => (el[id] = $(id)));
+     'inventory', 'inv-hint', 'stage', 'btn-restart', 'overlay'].forEach((id) => (el[id] = $(id)));
   }
 
   // ---------- Textbox ----------
@@ -249,6 +249,7 @@
     if (!s) return;
     const ep = typeof s.epoch === 'function' ? s.epoch(api) : s.epoch || {};
     setThermo(ep.T || '–', ep.t || '–');
+    el.thermo.classList.toggle('ready', !!(s.canCool && s.canCool(api) && has('thermometer')));
   }
 
   // ---------- Szenen ----------
@@ -350,6 +351,44 @@
     }
   }
 
+  // ---------- Minispiele (Overlay über der Bühne) ----------
+  /*
+   * await g.overlay((root, finish) => { ... })
+   *   root   – leeres <div>, in das das Minispiel sein HTML schreibt
+   *   finish – finish(wert) schließt das Overlay; overlay() liefert wert zurück
+   * Ein Schließen-Knopf (✕) liefert null.
+   */
+  function overlay(build) {
+    return new Promise((resolve) => {
+      const o = el.overlay;
+      o.innerHTML = '';
+      o.classList.remove('hidden');
+      const close = document.createElement('button');
+      close.className = 'overlay-close';
+      close.textContent = '✕';
+      close.title = 'Schließen';
+      const root = document.createElement('div');
+      root.className = 'overlay-body';
+      const finish = (v) => {
+        o.classList.add('hidden');
+        o.innerHTML = '';
+        resolve(v === undefined ? null : v);
+      };
+      close.addEventListener('click', () => finish(null));
+      o.append(close, root);
+      build(root, finish);
+    });
+  }
+
+  // ---------- Thermometer als Zeitmaschine ----------
+  // Klick auf die Thermometer-Anzeige → scene.onCool(g), falls die Szene es erlaubt.
+  async function cool() {
+    const s = GAME.scenes[state.scene];
+    if (!has('thermometer')) return;
+    if (s.canCool && s.canCool(api) && s.onCool) return s.onCool(api);
+    return say('Lin', s.notYet || 'Noch nicht. Hier gibt es noch etwas zu verstehen.');
+  }
+
   // ---------- Übergänge ----------
   function playTransition(kind, opts) {
     return new Promise((resolve) => {
@@ -391,7 +430,7 @@
 
   // ---------- Öffentliche API für Szenen-Skripte ----------
   const api = {
-    say, choose, wait, goto, give, take, has, flag, tend, dominant,
+    say, choose, wait, goto, give, take, has, flag, tend, dominant, overlay,
     dialogue: (id, node) => runDialogue(GAME.dialogues[id], node),
     refresh: () => { renderHotspots(); refreshThermo(); },
     redraw: () => renderScene(),
@@ -415,6 +454,7 @@
       resetSave();
       location.href = location.pathname + (params.has('debug') ? '?debug' : '');
     });
+    el.thermo.addEventListener('click', () => { if (!busy) guarded(cool); });
     // Rechtsklick auf der Bühne nicht das Browsermenü öffnen lassen
     el.stage.addEventListener('contextmenu', (ev) => ev.preventDefault());
     // Klick ins Leere hebt die Gegenstandsauswahl auf

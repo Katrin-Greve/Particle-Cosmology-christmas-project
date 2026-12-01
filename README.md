@@ -53,4 +53,6 @@ js/main.js            Start
 | `g.dominant()` | überwiegende Haltung oder `null` bei Gleichstand – fürs Ende |
 | `await g.goto(szene, { transition: 'fade' \| 'bubble' })` | Raumwechsel |
 | `g.setThermo(T, t, { flash })` | Thermometer-Anzeige |
+| `await g.overlay((root, finish) => …)` | Minispiel über der Bühne; `finish(wert)` schließt es |
+| `canCool(g)` / `onCool(g)` / `notYet` (in der Szene) | Klick auf das Thermometer: Universum abkühlen lassen → nächster Raum |
 | `g.redraw()` | Szene neu zeichnen (nach Zustandsänderung) |
