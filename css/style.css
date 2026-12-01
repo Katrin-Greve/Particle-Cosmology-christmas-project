@@ -237,3 +237,27 @@ body.dev { padding-left: 190px; }
 #devbar .dev-num { display: inline-block; width: 1.4em; color: var(--muted); }
 #devbar .dev-tag { font-size: 10px; color: var(--muted); }
 #devbar .dev-hint { color: var(--muted); font-size: 11px; margin: 8px 4px 0; }
+
+/* ---------- Thermometer: Farbbalken + Abkühl-Hinweis ---------- */
+#thermo { display: flex; align-items: center; gap: 6px; position: relative; }
+#thermo-bar {
+  position: relative; display: inline-block;
+  width: 120px; height: 10px; margin-left: 8px;
+  border-radius: 5px; border: 1px solid #2f3b48;
+  background: linear-gradient(90deg, #ff3b1f 0%, #ff9a2e 30%, #f7e27a 50%, #8fd3ff 75%, #2f5bff 100%);
+}
+#thermo-mark {
+  position: absolute; top: -4px; left: 50%;
+  width: 4px; height: 16px; margin-left: -2px;
+  background: #fff; border-radius: 2px; box-shadow: 0 0 4px #000;
+  transition: left 1.6s ease-in-out;
+}
+#thermo.no-temp #thermo-bar { filter: grayscale(1) brightness(.5); }
+#thermo.no-temp #thermo-mark { display: none; }
+.cool-hint {
+  display: none;
+  color: var(--accent); font-family: "Segoe UI", system-ui, sans-serif; font-weight: 700;
+  white-space: nowrap;
+}
+#thermo.ready .cool-hint { display: inline-block; animation: nudge 1s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }

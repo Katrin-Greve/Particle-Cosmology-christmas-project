@@ -176,7 +176,7 @@
   GAME.scenes.baryogenese = {
     devItems: ['thermometer'],
     title: 'Baryogenesis',
-    epoch: { T: '~10<sup>9</sup> GeV (if leptogenesis)', t: '~10<sup>−25</sup> s' },
+    epoch: { T: '~10<sup>9</sup> GeV (if leptogenesis)', t: '~10<sup>−25</sup> s', logT: 9 },
     background: (g) => GAME.art.baryogenese(g),
 
     canCool: (g) => g.flag('waageGesehen'),

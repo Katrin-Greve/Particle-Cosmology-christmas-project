@@ -57,7 +57,7 @@ js/main.js            Start
 | `g.tend('wut' \| 'klug' \| 'herz')` | Lins Haltung zählen (bei Dialogoptionen einfach `tend: 'herz'` angeben) |
 | `g.dominant()` | überwiegende Haltung oder `null` bei Gleichstand – fürs Ende |
 | `await g.goto(szene, { transition: 'fade' \| 'bubble' })` | Raumwechsel |
-| `g.setThermo(T, t, { flash })` | Thermometer-Anzeige |
+| `g.setThermo(T, t, { flash, logT })` | Thermometer-Anzeige; `logT` = log10(T/GeV) setzt die Markierung im Farbbalken (rot = heiß, blau = kalt; `null` = kein Plasma). In der Szene einfach `epoch: { T, t, logT }` angeben. |
 | `await g.overlay((root, finish) => …)` | Minispiel über der Bühne; `finish(wert)` schließt es |
 | `canCool(g)` / `onCool(g)` / `notYet` (in der Szene) | Klick auf das Thermometer: Universum abkühlen lassen → nächster Raum |
 | `g.redraw()` | Szene neu zeichnen (nach Zustandsänderung) |

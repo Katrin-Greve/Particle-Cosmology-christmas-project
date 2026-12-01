@@ -175,7 +175,7 @@
 
   GAME.scenes.hoersaal = {
     title: 'Lecture hall KP 304 · Wednesday, 8:17 a.m.',
-    epoch: { T: '2.725 K', t: '13.8 billion years' },
+    epoch: { T: '2.725 K', t: '13.8 billion years', logT: -12.63 }, // 2.725 K ≈ 2.35 × 10^-13 GeV
     background: (g) => GAME.art.hoersaal(g),
 
     async onEnter(g, { first }) {
@@ -254,7 +254,7 @@
           g.flag('thermometerGenommen', true);
           g.give('thermometer');
           g.redraw();
-          g.setThermo('2.725 K', '13.8 billion years', { flash: true });
+          g.setThermo('2.725 K', '13.8 billion years', { flash: true, logT: -12.63 });
           await g.say('', 'Lin walks to the front and picks up the thermometer. It is cold.');
           await g.say('Lin', '2.725 kelvin. The temperature of the cosmic microwave background. And below it: 13.8 billion years.');
           await g.say('Lin', 'It doesn\'t measure this room. It measures the universe.');

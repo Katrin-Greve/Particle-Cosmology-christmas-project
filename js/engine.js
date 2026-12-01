@@ -43,7 +43,7 @@
   function cacheDom() {
     ['scene-title', 'thermo', 'thermo-T', 'thermo-t', 'background', 'hotspots',
      'hover-label', 'transition', 'textbox', 'speaker', 'text', 'choices',
-     'inventory', 'inv-hint', 'stage', 'btn-restart', 'overlay'].forEach((id) => (el[id] = $(id)));
+     'inventory', 'inv-hint', 'stage', 'btn-restart', 'overlay', 'thermo-mark'].forEach((id) => (el[id] = $(id)));
   }
 
   // ---------- Textbox ----------
@@ -245,9 +245,27 @@
   }
 
   // ---------- Thermometer (HUD) ----------
+  /*
+   * Farbbalken: rot (heiß) → blau (kalt), logarithmisch in T.
+   * logT = log10(T / GeV); Skala von 10^16 GeV (links) bis 10^-13 GeV ≈ 1 K (rechts).
+   * logT = null → kein Plasma, keine Markierung.
+   */
+  const LOGT_HOT = 16, LOGT_COLD = -13;
+  function setThermoBar(logT) {
+    const mark = el['thermo-mark'];
+    if (logT === null || logT === undefined || isNaN(logT)) {
+      el.thermo.classList.add('no-temp');
+      return;
+    }
+    el.thermo.classList.remove('no-temp');
+    const x = Math.min(1, Math.max(0, (LOGT_HOT - logT) / (LOGT_HOT - LOGT_COLD)));
+    mark.style.left = (x * 100).toFixed(1) + '%';
+  }
+
   function setThermo(T, t, opts = {}) {
     el['thermo-T'].innerHTML = T;
     el['thermo-t'].innerHTML = t;
+    if ('logT' in opts) setThermoBar(opts.logT);
     el.thermo.classList.toggle('hidden-thermo', !has('thermometer') && !opts.always);
     if (opts.flash) {
       el.thermo.classList.add('flash');
@@ -258,7 +276,7 @@
     const s = GAME.scenes[state.scene];
     if (!s) return;
     const ep = typeof s.epoch === 'function' ? s.epoch(api) : s.epoch || {};
-    setThermo(ep.T || '–', ep.t || '–');
+    setThermo(ep.T || '–', ep.t || '–', { logT: ep.logT });
     el.thermo.classList.toggle('ready', !!(s.canCool && s.canCool(api) && has('thermometer')));
   }
 

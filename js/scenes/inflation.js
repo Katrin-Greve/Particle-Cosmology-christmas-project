@@ -165,8 +165,8 @@
     devItems: ['thermometer'],
     title: 'Inflation',
     epoch: (g) => g.flag('reheating')
-      ? { T: 'very high (model-dependent)', t: '≪ 10<sup>−11</sup> s' }
-      : { T: '— (no plasma)', t: '≪ 10<sup>−11</sup> s' },
+      ? { T: 'very high (model-dependent)', t: '≪ 10<sup>−11</sup> s', logT: 15 } // Reheating: Größenordnung, modellabhängig
+      : { T: '— (no plasma)', t: '≪ 10<sup>−11</sup> s', logT: null },
     background: (g) => GAME.art.inflation(g),
 
     canCool: (g) => g.flag('reheating'),
@@ -198,7 +198,7 @@
           await g.transition('fade');
           g.flag('reheating', true);
           g.redraw();
-          g.setThermo('very high (model-dependent)', '≪ 10<sup>−11</sup> s', { flash: true });
+          g.setThermo('very high (model-dependent)', '≪ 10<sup>−11</sup> s', { flash: true, logT: 15 });
           await g.say('', 'The inflaton rolls off the plateau, oscillates in the minimum – and decays. Its energy becomes particles. Everywhere.');
           await g.say('Lin', 'The thermometer shows a temperature. For the first time.');
           await g.say('', 'Click the thermometer at the top to let the universe cool down.');
