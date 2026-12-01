@@ -128,7 +128,7 @@
     },
     tunneln2: {
       speaker: 'Lecturer',
-      text: 'This process is exponentially suppressed. For our observable universe over its entire history so far, you get a probability of roughly e<sup>−330</sup>.',
+      text: 'This process is exponentially suppressed. For our observable universe over its entire history so far, you get a probability of roughly 10<sup>−330</sup>.',
       next: 'frage',
     },
     frage: {
@@ -206,7 +206,7 @@
       },
       {
         name: 'Notes on the board', x: 560, y: 50, w: 195, h: 160,
-        look: '“λ(φ) < 0 ?! – metastable – P ~ e^(−330) → (almost) never happens”',
+        look: '“λ(φ) < 0 ?! – metastable – P ~ 10^(−330) → (almost) never happens”',
       },
       {
         name: 'Window', x: 40, y: 60, w: 160, h: 200,

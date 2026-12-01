@@ -19,4 +19,28 @@
       await g.say('Lin', `It reads ${T}. Not the temperature of the room – the temperature of the universe.`);
     },
   };
+
+  // Baryogenese: Lins Notiz mit den drei Sakharov-Bedingungen. Der Stand hängt an Flags.
+  I.sakharov = {
+    name: 'Sakharov\'s list',
+    icon: icons.sakharov,
+    async onLook(g) {
+      const f = (n) => g.flag(n);
+      const z1 = f('s1') ? '✔ sphalerons (but they conserve B − L)' : '?';
+      const z2 = f('nZerfallen') ? '✔ decays of the heavy neutrino N'
+        : f('s2sm') ? '✗ Standard Model: far too little CP violation' : '?';
+      const z3 = f('nZerfallen') ? '✔ N decays out of equilibrium'
+        : f('s3sm') ? '✗ Standard Model: no bubbles, only a crossover' : '?';
+      await g.say('', `<b>Sakharov's conditions for making more matter than antimatter</b><br>
+        1. Baryon number violation – ${z1}<br>
+        2. C and CP violation – ${z2}<br>
+        3. Departure from thermal equilibrium – ${z3}`);
+    },
+  };
+
+  I.leptonen = {
+    name: 'Lepton excess',
+    icon: icons.leptonen,
+    desc: 'A few more leptons than antileptons, left behind by N. Not baryons – not yet.',
+  };
 })();

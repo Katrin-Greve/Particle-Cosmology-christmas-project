@@ -295,7 +295,10 @@
   function renderHotspots() {
     const s = GAME.scenes[state.scene];
     el.hotspots.innerHTML = '';
-    (s.hotspots || []).forEach((h) => {
+    // Größere Bereiche zuerst einfügen, damit kleinere (z. B. eine Figur vor
+    // einem Hintergrundobjekt) oben liegen und anklickbar bleiben.
+    const list = (s.hotspots || []).slice().sort((p, q) => q.w * q.h - p.w * p.h);
+    list.forEach((h) => {
       if (h.visible && !h.visible(api)) return;
       const d = document.createElement('div');
       d.className = 'hotspot';

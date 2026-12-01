@@ -114,7 +114,7 @@
             <text x="306" y="182" font-size="14">us</text>
             <text x="575" y="80" font-size="20">λ(φ) &lt; 0 ?!</text>
             <text x="575" y="115" font-size="18">metastable</text>
-            <text x="575" y="155" font-size="20">P ~ e^(−330)</text>
+            <text x="575" y="155" font-size="20">P ~ 10^(−330)</text>
             <text x="575" y="190" font-size="15">→ (almost) never happens</text>
           </g>
           <circle cx="322" cy="192" r="5" fill="#f2a541"/>`;
@@ -210,12 +210,82 @@
     return svg(s, '#0b0818');
   };
 
-  // ---------- Szene: Baryogenese (Platzhalter) ----------
+  // ---------- Szene: Baryogenese ----------
+  A.baryogenese = function (g) {
+    const f = (n) => g.flag(n);
+    let s = `<defs><radialGradient id="plasma2" cx="50%" cy="55%" r="80%">
+               <stop offset="0" stop-color="#b8542a"/><stop offset=".6" stop-color="#6e2420"/>
+               <stop offset="1" stop-color="#2a0c10"/></radialGradient></defs>
+             <rect width="960" height="540" fill="url(#plasma2)"/>`;
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    for (let i = 0; i < 90; i++) {
+      s += `<circle cx="${rnd() * 960}" cy="${rnd() * 540}" r="${1 + rnd() * 2}" fill="#ffd9b0" opacity="${0.25 + rnd() * 0.4}"/>`;
+    }
+    // Sphaleron: periodisches Potential mit Hügeln, Figur auf einem Kamm
+    s += `<path d="M30 220 q30 -80 60 0 q30 -80 60 0 q30 -80 60 0 q30 -80 60 0" stroke="#f3efe6" stroke-width="3" fill="none"/>
+          <text x="40" y="250" fill="#f3efe6" font-size="13" font-family="sans-serif" opacity=".8">vacua of the weak force</text>
+          <circle cx="150" cy="172" r="15" fill="#8fd18a" stroke="#fff" stroke-width="2"/>
+          <circle cx="145" cy="168" r="2" fill="#222"/><circle cx="155" cy="168" r="2" fill="#222"/>
+          <text x="133" y="140" fill="#cfeecb" font-size="13" font-family="sans-serif">B+L</text>`;
+    // Waage (Materie / Antimaterie)
+    const tilt = f('asymmetrie') ? -3 : 0; // übertrieben – echt wären 10^-9
+    s += `<line x1="500" y1="200" x2="500" y2="430" stroke="#e8d9b8" stroke-width="6"/>
+          <path d="M455 440 h90 l-15 -14 h-60z" fill="#e8d9b8"/>
+          <g transform="rotate(${tilt} 500 210)">
+            <line x1="370" y1="210" x2="630" y2="210" stroke="#e8d9b8" stroke-width="6" stroke-linecap="round"/>
+            <g transform="translate(370 210) rotate(${-tilt})">
+              <line x1="0" y1="0" x2="-30" y2="90" stroke="#e8d9b8" stroke-width="2"/><line x1="0" y1="0" x2="30" y2="90" stroke="#e8d9b8" stroke-width="2"/>
+              <path d="M-45 90 h90 q-10 26 -45 26 q-35 0 -45 -26z" fill="#e8d9b8"/>
+              <circle cx="-14" cy="82" r="8" fill="#f2a541"/><circle cx="2" cy="80" r="8" fill="#f2a541"/><circle cx="17" cy="83" r="8" fill="#f2a541"/>
+              <text x="0" y="140" fill="#f3efe6" font-size="14" text-anchor="middle" font-family="sans-serif">matter</text>
+            </g>
+            <g transform="translate(630 210) rotate(${-tilt})">
+              <line x1="0" y1="0" x2="-30" y2="90" stroke="#e8d9b8" stroke-width="2"/><line x1="0" y1="0" x2="30" y2="90" stroke="#e8d9b8" stroke-width="2"/>
+              <path d="M-45 90 h90 q-10 26 -45 26 q-35 0 -45 -26z" fill="#e8d9b8"/>
+              <circle cx="-14" cy="82" r="8" fill="#6fc3df"/><circle cx="2" cy="80" r="8" fill="#6fc3df"/><circle cx="17" cy="83" r="8" fill="#6fc3df"/>
+              <text x="0" y="140" fill="#f3efe6" font-size="14" text-anchor="middle" font-family="sans-serif">antimatter</text>
+            </g>
+          </g>`;
+    // CP-Spiegel
+    s += `<rect x="770" y="90" width="140" height="230" rx="8" fill="#3c4a63" stroke="#d8c48a" stroke-width="6"/>
+          <rect x="782" y="102" width="116" height="206" fill="#9fb6d6" opacity=".55"/>
+          <path d="M800 130 l30 -20 M820 170 l40 -26" stroke="#fff" stroke-width="3" opacity=".6"/>
+          <circle cx="868" cy="268" r="6" fill="#5a5a5a" opacity=".55"/>
+          <text x="840" y="342" fill="#f3efe6" font-size="13" text-anchor="middle" font-family="sans-serif">CP mirror</text>`;
+    // Higgs
+    s += `<circle cx="840" cy="440" r="26" fill="#e7c35a" stroke="#fff" stroke-width="3"/>
+          <text x="840" y="449" fill="#3a2a00" font-size="24" font-weight="700" text-anchor="middle" font-family="serif">H</text>`;
+    // schweres Neutrino N
+    if (f('nDa') && !f('nZerfallen')) {
+      s += `<circle cx="680" cy="110" r="44" fill="#d9d2ff" opacity=".25"/>
+            <circle cx="680" cy="110" r="30" fill="#b9a8ff" stroke="#fff" stroke-width="3">
+              <animate attributeName="r" values="29;32;29" dur="2.4s" repeatCount="indefinite"/></circle>
+            <text x="680" y="119" fill="#241a55" font-size="24" font-weight="700" text-anchor="middle" font-family="serif">N</text>`;
+    }
+    if (f('nZerfallen') && !f('umgewandelt')) {
+      for (let i = 0; i < 8; i++) {
+        s += `<circle cx="${650 + rnd() * 60}" cy="${85 + rnd() * 50}" r="3" fill="#fff" opacity=".8"/>`;
+      }
+    }
+    // Lin
+    s += lin(260, 330, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    return svg(s, '#2a0c10');
+  };
+
+  A.icons.sakharov = `<svg viewBox="0 0 40 40"><rect x="8" y="4" width="24" height="32" rx="2" fill="#f3efe6" stroke="#333" stroke-width="2"/>
+      <text x="11" y="14" font-size="7" fill="#333">1</text><text x="11" y="23" font-size="7" fill="#333">2</text><text x="11" y="32" font-size="7" fill="#333">3</text>
+      <path d="M16 12h12M16 21h12M16 30h12" stroke="#777" stroke-width="2"/></svg>`;
+  A.icons.leptonen = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#b9a8ff" opacity=".35"/>
+      <circle cx="20" cy="20" r="9" fill="#d9d2ff" stroke="#333" stroke-width="2"/>
+      <text x="20" y="25" font-size="12" font-weight="700" text-anchor="middle" fill="#241a55">L</text></svg>`;
+
+  // ---------- Platzhalter für Räume im Bau ----------
   A.baustelle = function (title, sub) {
     let s = `<rect width="960" height="540" fill="#1a0d0d"/>`;
     s += lin(220, 300, { arms: 'down', color: '#f3efe6', face: '#2a2440' });
     s += `<g transform="translate(380 220)">
-            <rect width="420" height="100" rx="8" fill="#f2a541"/>
+            <rect width="460" height="100" rx="8" fill="#f2a541"/>
             <text x="24" y="44" font-size="24" font-weight="700" fill="#222" font-family="sans-serif">${title}</text>
             <text x="24" y="76" font-size="16" fill="#222" font-family="sans-serif">${sub}</text>
           </g>`;
