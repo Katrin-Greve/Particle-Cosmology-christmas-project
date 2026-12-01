@@ -17,7 +17,7 @@ mit Teilchen unterhalten, um Epoche für Epoche zurück nach Hause zu kommen. Ih
 
 ## Testhilfen
 
-- `index.html?debug` – zeigt die klickbaren Bereiche
+- `index.html?debug` – zeigt die klickbaren Bereiche und die Haltungszähler
 - `index.html?scene=inflation&items=thermometer` – springt direkt in eine Szene (mit Gegenständen)
 - „Neu starten“ oben rechts löscht den Spielstand
 
@@ -49,6 +49,8 @@ js/main.js            Start
 | `await g.dialogue(id)` | Dialogbaum aus `GAME.dialogues[id]` abspielen |
 | `g.give(id)` / `g.take(id)` / `g.has(id)` | Inventar |
 | `g.flag(name)` / `g.flag(name, wert)` | Spielzustand lesen / setzen |
+| `g.tend('wut' \| 'klug' \| 'herz')` | Lins Haltung zählen (bei Dialogoptionen einfach `tend: 'herz'` angeben) |
+| `g.dominant()` | überwiegende Haltung oder `null` bei Gleichstand – fürs Ende |
 | `await g.goto(szene, { transition: 'fade' \| 'bubble' })` | Raumwechsel |
 | `g.setThermo(T, t, { flash })` | Thermometer-Anzeige |
 | `g.redraw()` | Szene neu zeichnen (nach Zustandsänderung) |
