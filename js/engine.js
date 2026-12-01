@@ -270,6 +270,7 @@
     state.scene = id;
     selectItem(null);
     renderScene();
+    if (GAME.onSceneChange) GAME.onSceneChange(id);
     save();
     const first = !state.visited[id];
     state.visited[id] = true;
@@ -452,6 +453,30 @@
     get state() { return state; },
   };
   GAME.api = api;
+
+  // ---------- Entwicklung: direkt in einen Raum springen ----------
+  // Setzt den Spielstand zurück und startet den Raum frisch – mit den Gegenständen
+  // aus scene.devItems (z. B. ['thermometer']), damit der Raum allein testbar ist.
+  GAME.jump = function (id) {
+    if (!GAME.scenes[id]) return;
+    const s = GAME.scenes[id];
+    if (busy) {
+      // Mitten in einem Dialog: Seite mit dem Zielraum neu laden (sauberster Neustart).
+      const q = new URLSearchParams(location.search);
+      q.set('scene', id);
+      q.set('items', (s.devItems || []).join(','));
+      location.search = q.toString();
+      return;
+    }
+    state.inventory = (s.devItems || []).slice();
+    state.flags = {};
+    state.visited = {};
+    state.tend = { wut: 0, klug: 0, herz: 0 };
+    selectItem(null);
+    renderInventory();
+    goto(id);
+  };
+  GAME.currentScene = () => state.scene;
 
   // ---------- Start ----------
   GAME.start = function (startScene) {

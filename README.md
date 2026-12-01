@@ -19,6 +19,8 @@ mit Teilchen unterhalten, um Epoche für Epoche zurück nach Hause zu kommen. Ih
 
 ## Testhilfen
 
+- **Raumleiste links** (Entwicklungsphase): Klick auf einen Raum springt direkt dorthin und startet ihn frisch. Abschalten mit `GAME.DEV = false` in `js/main.js`. Neue Räume in `GAME.roomOrder` (`js/dev.js`) eintragen und in der Szene `devItems` angeben (z. B. `['thermometer']`).
+
 - `index.html?debug` – zeigt die klickbaren Bereiche und die Haltungszähler
 - `index.html?scene=inflation&items=thermometer` – springt direkt in eine Szene (mit Gegenständen)
 - „Restart“ oben rechts löscht den Spielstand
@@ -32,6 +34,7 @@ js/engine.js          Mini-Engine: Szenen, Hotspots, Inventar, Dialoge, Thermome
 js/art.js             Platzhalter-Grafiken (SVG, Strichmännchen) + Inventar-Icons
 js/items.js           Gegenstände
 js/scenes/*.js        eine Datei pro Raum (Hintergrund, Hotspots, Dialoge, Rätsel)
+js/dev.js             Entwicklungsleiste (Raumliste links)
 js/main.js            Start
 ```
 

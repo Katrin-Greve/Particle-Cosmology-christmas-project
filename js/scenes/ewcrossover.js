@@ -5,6 +5,8 @@
   'use strict';
 
   GAME.scenes.ewcrossover = {
+    devItems: ['thermometer'],
+    placeholder: true,
     title: 'Electroweak crossover',
     epoch: { T: '~160 GeV', t: '~10<sup>−11</sup> s' },
     background: () => GAME.art.baustelle('Electroweak crossover', 'This room is still under construction.'),

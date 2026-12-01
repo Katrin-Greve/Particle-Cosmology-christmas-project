@@ -22,7 +22,7 @@ html, body {
 }
 
 #game {
-  width: min(100vw, calc((100vh - 250px) * 16 / 9), 1280px);
+  width: min(100%, calc((100vh - 250px) * 16 / 9), 1280px);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -221,3 +221,19 @@ body.busy #hotspots { pointer-events: none; }
 .overlay-row .val { font-family: Consolas, monospace; color: var(--accent-2); min-width: 220px; }
 .overlay-ok { align-self: flex-end; }
 .overlay-ok:disabled { opacity: .4; cursor: default; }
+
+/* ---------- Entwicklungsleiste (GAME.DEV) ---------- */
+body.dev { padding-left: 190px; }
+#devbar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 180px;
+  background: #100e16; border-right: 1px solid #2c2838;
+  padding: 10px 8px; display: flex; flex-direction: column; gap: 4px;
+  overflow-y: auto; font-size: 13px; z-index: 20;
+}
+#devbar .dev-title { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; margin: 2px 4px 6px; }
+#devbar button { text-align: left; padding: 5px 8px; background: var(--panel); }
+#devbar button.current { border-color: var(--accent); color: var(--accent); }
+#devbar button:disabled { opacity: .4; cursor: default; }
+#devbar .dev-num { display: inline-block; width: 1.4em; color: var(--muted); }
+#devbar .dev-tag { font-size: 10px; color: var(--muted); }
+#devbar .dev-hint { color: var(--muted); font-size: 11px; margin: 8px 4px 0; }

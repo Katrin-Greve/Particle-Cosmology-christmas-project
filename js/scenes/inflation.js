@@ -162,6 +162,7 @@
 
   // ---------- Szene ----------
   GAME.scenes.inflation = {
+    devItems: ['thermometer'],
     title: 'Inflation',
     epoch: (g) => g.flag('reheating')
       ? { T: 'very high (model-dependent)', t: '≪ 10<sup>−11</sup> s' }

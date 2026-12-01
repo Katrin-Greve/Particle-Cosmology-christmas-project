@@ -174,6 +174,7 @@
   };
 
   GAME.scenes.baryogenese = {
+    devItems: ['thermometer'],
     title: 'Baryogenesis',
     epoch: { T: '~10<sup>9</sup> GeV (if leptogenesis)', t: '~10<sup>−25</sup> s' },
     background: (g) => GAME.art.baryogenese(g),
