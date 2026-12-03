@@ -95,7 +95,9 @@
     s += `<rect x="0" y="0" width="960" height="360" fill="#e9e1cf"/>`;
     s += `<rect x="0" y="360" width="960" height="180" fill="#b79b74"/>`;
     // Fenster: früher Morgen im Dezember (noch dunkel)
-    s += `<rect x="40" y="60" width="160" height="200" fill="#1c2747" stroke="#555" stroke-width="6"/>
+    // Am Ende (Rückkehr) dämmert es draußen
+    const fenster = f('zurueck') ? '#e8b37a' : '#1c2747';
+    s += `<rect x="40" y="60" width="160" height="200" fill="${fenster}" stroke="#555" stroke-width="6"/>
           <line x1="120" y1="60" x2="120" y2="260" stroke="#555" stroke-width="4"/>
           <line x1="40" y1="160" x2="200" y2="160" stroke="#555" stroke-width="4"/>
           <circle cx="80" cy="100" r="2" fill="#fff"/><circle cx="170" cy="85" r="1.5" fill="#fff"/>
@@ -291,4 +293,8 @@
           </g>`;
     return svg(s, '#1a0d0d');
   };
+  // Helfer für weitere Grafikdateien (js/art-rooms.js)
+  A.svg = svg;
+  A.stick = stick;
+  A.lin = lin;
 })();

@@ -17,6 +17,10 @@
     { id: 'bbn', label: 'Nucleosynthesis' },
     { id: 'rekombination', label: 'Recombination' },
     { id: 'cmb', label: 'Last scattering' },
+    { id: 'ende', label: 'Ending ✊', tend: 'wut', end: true },
+    { id: 'ende', label: 'Ending 🧠', tend: 'klug', end: true },
+    { id: 'ende', label: 'Ending ❤️', tend: 'herz', end: true },
+    { id: 'ende', label: 'Ending (mixed)', tend: '', end: true },
   ];
 
   GAME.devPanel = function () {
@@ -29,10 +33,11 @@
       const scene = GAME.scenes[r.id];
       const placeholder = scene && scene.placeholder;
       b.dataset.room = r.id;
-      b.innerHTML = `<span class="dev-num">${i}</span>${r.label}` +
+      if (r.end) b.dataset.tend = r.tend || 'mixed';
+      b.innerHTML = `<span class="dev-num">${r.end ? '' : i}</span>${r.label}` +
         (!scene ? ' <span class="dev-tag">planned</span>' : placeholder ? ' <span class="dev-tag">stub</span>' : '');
       if (!scene) b.disabled = true;
-      else b.addEventListener('click', () => GAME.jump(r.id));
+      else b.addEventListener('click', () => GAME.jump(r.id, r.tend));
       nav.appendChild(b);
     });
     const hint = document.createElement('div');

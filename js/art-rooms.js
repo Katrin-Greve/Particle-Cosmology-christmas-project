@@ -1,0 +1,216 @@
+/*
+ * Platzhalter-Grafiken für die Räume 3–9 und das Ende (SVG, 960 × 540).
+ * Alle Beschriftungen auf Englisch.
+ */
+(function () {
+  'use strict';
+  const A = GAME.art;
+  const { svg, lin } = A;
+
+  // ---------- Helfer ----------
+  function rng(seed) {
+    return () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  }
+  // Plasma-Hintergrund mit radialem Verlauf und Punkten
+  function plasma(id, c0, c1, c2, seed, n, dot) {
+    const r = rng(seed);
+    let s = `<defs><radialGradient id="${id}" cx="50%" cy="55%" r="80%">
+               <stop offset="0" stop-color="${c0}"/><stop offset=".6" stop-color="${c1}"/>
+               <stop offset="1" stop-color="${c2}"/></radialGradient></defs>
+             <rect width="960" height="540" fill="url(#${id})"/>`;
+    for (let i = 0; i < n; i++) {
+      s += `<circle cx="${r() * 960}" cy="${r() * 540}" r="${1 + r() * 2}" fill="${dot}" opacity="${0.2 + r() * 0.45}"/>`;
+    }
+    return s;
+  }
+  // Teilchen als Kreis mit Beschriftung; o.face = Gesicht, o.dashed = „masselos“
+  function tok(x, y, r, label, fill, o = {}) {
+    const ink = o.ink || '#1a1a1a';
+    let s = `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${o.stroke || '#fff'}" stroke-width="${o.sw || 2.5}"
+              ${o.dashed ? 'stroke-dasharray="5 4" fill-opacity=".35"' : ''} ${o.opacity ? `opacity="${o.opacity}"` : ''}/>`;
+    if (o.face) {
+      s += `<circle cx="${x - r * 0.3}" cy="${y - r * 0.15}" r="${Math.max(1.5, r * 0.09)}" fill="${ink}"/>
+            <circle cx="${x + r * 0.3}" cy="${y - r * 0.15}" r="${Math.max(1.5, r * 0.09)}" fill="${ink}"/>`;
+      if (o.face === 'sad') s += `<path d="M${x - r * 0.3} ${y + r * 0.45} q${r * 0.3} ${-r * 0.25} ${r * 0.6} 0" stroke="${ink}" stroke-width="2" fill="none"/>`;
+      else s += `<path d="M${x - r * 0.25} ${y + r * 0.32} h${r * 0.5}" stroke="${ink}" stroke-width="2"/>`;
+    }
+    if (label) {
+      const fy = o.face ? y + r + 18 : y + r * 0.35;
+      const fs = o.face ? 16 : Math.max(12, r * 0.95);
+      const col = o.face ? (o.labelColor || '#f3efe6') : ink;
+      s += `<text x="${x}" y="${fy}" fill="${col}" font-size="${fs}" font-weight="700" text-anchor="middle" font-family="serif">${label}</text>`;
+    }
+    return s;
+  }
+  A.tok = tok;
+
+  // ---------- Raum 3: EW-Crossover ----------
+  A.ewcrossover = function (g) {
+    const an = g.flag('higgsAn');
+    let s = plasma('pl3', '#d9772f', '#8a3324', '#2c0d12', 31, 80, '#ffe2bf');
+    if (an) s += `<rect width="960" height="540" fill="#f0c95a" opacity=".16"/>`;
+    // Higgs mit Feldwellen
+    for (let k = 1; k <= 4; k++) {
+      s += `<circle cx="480" cy="140" r="${40 + k * 26}" fill="none" stroke="#f0c95a" stroke-width="2" opacity="${an ? 0.5 / k : 0.18 / k}"/>`;
+    }
+    s += tok(480, 140, 40, 'H', '#e7c35a', { ink: '#3a2a00' });
+    // Sphaleron (verabschiedet sich nach dem Crossover)
+    if (!g.flag('sphaleronWeg')) {
+      s += `<path d="M30 230 q30 -60 60 0 q30 -60 60 0 q30 -60 60 0" stroke="#f3efe6" stroke-width="2.5" fill="none" opacity=".8"/>`;
+      s += tok(120, 188, 13, '', '#8fd18a', { face: 'neutral' });
+    }
+    // Teilchen – vor dem Crossover masselos (gestrichelt), danach gefüllt, Größe ~ Masse
+    const P = [
+      ['t', 300, 400, 34, '#a98bd9'],
+      ['Z', 420, 430, 27, '#7fb7e6'],
+      ['W', 520, 440, 26, '#7fb7e6'],
+      ['b', 610, 410, 12, '#a98bd9'],
+      ['τ', 680, 445, 10, '#e89ab2'],
+      ['e', 745, 420, 6, '#e89ab2'],
+      ['γ', 640, 300, 16, '#fff6c9'],
+    ];
+    P.forEach(([l, x, y, r, c]) => {
+      const masselos = !an || l === 'γ';
+      const rr = masselos ? 16 : r;
+      s += tok(x, y, rr, l, c, { dashed: masselos && l !== 'γ' });
+    });
+    s += lin(860, 300, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    return svg(s, '#2c0d12');
+  };
+
+  // ---------- Raum 4: WIMP-Freeze-out ----------
+  A.wimp = function (g) {
+    const fo = g.flag('wimpGeloest');
+    let s = plasma('pl4', '#b5562c', '#6b2421', '#220a10', 41, 70, '#ffd8b0');
+    const r = rng(7);
+    // Paare, die sich vernichten (vor dem Freeze-out viele, danach kaum)
+    const n = fo ? 2 : 9;
+    for (let i = 0; i < n; i++) {
+      const x = 380 + r() * 520, y = 60 + r() * 330;
+      s += tok(x, y, 11, 'χ', '#b9b2cc', { sw: 1.5 }) + tok(x + 22, y + 6, 11, 'χ̄', '#8e86a6', { sw: 1.5 });
+      s += `<path d="M${x + 4} ${y - 18} l6 -8 l4 6 l6 -9" stroke="#fff3a0" stroke-width="2" fill="none" opacity=".7"/>`;
+    }
+    // der einsame WIMP
+    s += tok(520, 330, 30, 'χ', '#b9b2cc', { face: 'sad', labelColor: '#e8e2f6' });
+    if (fo) {
+      for (let i = 0; i < 6; i++) s += tok(120 + r() * 760, 40 + r() * 140, 9, '', '#b9b2cc', { sw: 1, opacity: 0.6 });
+    }
+    s += lin(220, 300, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    return svg(s, '#220a10');
+  };
+
+  // ---------- Raum 5: QCD-Crossover ----------
+  A.qcd = function (g) {
+    const fertig = g.flag('qcdGeloest');
+    let s = plasma('pl5', '#a8452d', '#5a1e24', '#1a0812', 51, 60, '#ffd0c0');
+    const r = rng(5);
+    const col = ['#e5534b', '#4fbf6a', '#4f8fe5'];
+    if (!fertig) {
+      // freie Quarks mit Gluon-Federn
+      for (let i = 0; i < 14; i++) {
+        const x = 340 + r() * 560, y = 70 + r() * 360;
+        const c = col[i % 3];
+        s += tok(x, y, 13, i % 2 ? 'u' : 'd', c, { sw: 1.5 });
+        if (i % 2) s += `<path d="M${x} ${y} q20 -25 45 -5 t40 10" stroke="#ffe680" stroke-width="2" fill="none" stroke-dasharray="3 3" opacity=".7"/>`;
+      }
+    } else {
+      // Hadronen: Proton, Neutron, Pion
+      const had = (x, y, name, fl) => {
+        let h = `<circle cx="${x}" cy="${y}" r="42" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-width="2"/>`;
+        fl.forEach((f, i) => {
+          const a = (i / fl.length) * Math.PI * 2 - Math.PI / 2;
+          h += tok(x + Math.cos(a) * 18, y + Math.sin(a) * 18, 12, f, col[i % 3], { sw: 1.5 });
+        });
+        return h + `<text x="${x}" y="${y + 62}" fill="#f3efe6" font-size="15" text-anchor="middle" font-family="sans-serif">${name}</text>`;
+      };
+      s += had(450, 180, 'proton', ['u', 'u', 'd']) + had(640, 180, 'neutron', ['u', 'd', 'd']) + had(820, 300, 'pion', ['u', 'd̄']);
+    }
+    s += lin(220, 300, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    return svg(s, '#1a0812');
+  };
+
+  // ---------- Raum 6: Neutrino-Entkopplung ----------
+  A.neutrinos = function (g) {
+    const weg = g.flag('nuEntkoppelt');
+    const ann = g.flag('eAnnihiliert');
+    let s = plasma('pl6', '#d48a3a', '#7a3a22', '#26100f', 61, 90, '#fff0c8');
+    const r = rng(9);
+    // Elektronen/Positronen (verschwinden nach der Annihilation)
+    if (!ann) {
+      for (let i = 0; i < 8; i++) s += tok(380 + r() * 500, 80 + r() * 300, 10, i % 2 ? 'e⁺' : 'e⁻', i % 2 ? '#8fd3ff' : '#e89ab2', { sw: 1.2 });
+    }
+    // Photonen
+    for (let i = 0; i < (ann ? 26 : 14); i++) s += tok(340 + r() * 580, 60 + r() * 400, 6, '', '#fff6c9', { sw: 0.8 });
+    // Neutrinos als Geister mit Spur
+    const nx = weg ? 860 : 560;
+    for (let i = 0; i < 3; i++) {
+      const y = 150 + i * 90;
+      s += `<path d="M${nx - 120} ${y} h100" stroke="#cfe8ff" stroke-width="3" opacity="${weg ? 0.25 : 0.5}" stroke-dasharray="${weg ? '4 6' : ''}"/>`;
+      s += tok(nx, y, 18, ['νₑ', 'νμ', 'ντ'][i], '#cfe8ff', { face: 'neutral', opacity: weg ? 0.45 : 1, labelColor: '#e6f4ff' });
+    }
+    s += lin(220, 300, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    return svg(s, '#26100f');
+  };
+
+  // ---------- Raum 7: BBN ----------
+  A.bbn = function (g) {
+    const fertig = g.flag('bbnGeloest');
+    let s = plasma('pl7', '#e0a54a', '#8c4b26', '#2b1410', 71, 120, '#fff8dc');
+    const r = rng(3);
+    for (let i = 0; i < 10; i++) s += tok(360 + r() * 540, 70 + r() * 330, 12, 'p', '#f2a541', { sw: 1.5 });
+    if (!fertig) {
+      // Neutron mit Uhr
+      s += tok(560, 300, 28, 'n', '#c9c9c9', { face: 'neutral' });
+      s += `<g transform="translate(600 248)"><circle r="16" fill="#fff" stroke="#333" stroke-width="2"/>
+              <line x1="0" y1="0" x2="0" y2="-11" stroke="#333" stroke-width="2"/><line x1="0" y1="0" x2="8" y2="4" stroke="#333" stroke-width="2"/></g>`;
+      s += tok(700, 200, 16, 'D', '#d7b8ff', { sw: 1.5, dashed: true });
+    } else {
+      for (let i = 0; i < 4; i++) s += tok(430 + i * 110, 300 + (i % 2) * 40, 22, '⁴He', '#9fe0c4', { sw: 2 });
+    }
+    s += lin(220, 300, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    return svg(s, '#2b1410');
+  };
+
+  // ---------- Raum 8: Rekombination ----------
+  A.rekombination = function (g) {
+    const klar = g.flag('rekGeloest');
+    let s = '';
+    if (!klar) {
+      s += plasma('pl8', '#f0a15c', '#b4563a', '#4a1c1c', 81, 60, '#fff2d8');
+      s += `<rect width="960" height="540" fill="#ffd9b0" opacity=".25"/>`; // undurchsichtiger Nebel
+      s += tok(520, 260, 14, 'p', '#f2a541') + tok(640, 200, 9, 'e⁻', '#e89ab2', { sw: 1.5 });
+      s += tok(760, 330, 16, 'γ', '#fff6c9', { face: 'sad', labelColor: '#3a1a10' });
+    } else {
+      s += `<defs><radialGradient id="pl8b" cx="50%" cy="50%" r="80%"><stop offset="0" stop-color="#3a1f2a"/>
+              <stop offset="1" stop-color="#0d0a18"/></radialGradient></defs><rect width="960" height="540" fill="url(#pl8b)"/>`;
+      const r = rng(2);
+      for (let i = 0; i < 12; i++) {
+        const x = 380 + r() * 520, y = 60 + r() * 380;
+        s += `<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="#e89ab2" stroke-width="1.5" opacity=".7"/>` + tok(x, y, 6, '', '#f2a541', { sw: 1 });
+      }
+      s += tok(760, 330, 16, 'γ', '#fff6c9', { face: 'neutral', labelColor: '#fff6c9' });
+    }
+    s += lin(220, 300, { arms: 'down', color: klar ? '#f3efe6' : '#1d1010', face: klar ? '#2a2440' : '#f3e3cf' });
+    return svg(s, '#0d0a18');
+  };
+
+  // ---------- Raum 9: Letzte Streuung ----------
+  A.cmb = function (g) {
+    let s = `<defs><radialGradient id="pl9" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#2a1830"/>
+               <stop offset="1" stop-color="#07060f"/></radialGradient></defs><rect width="960" height="540" fill="url(#pl9)"/>`;
+    // Ellipse: die „Oberfläche der letzten Streuung“ als CMB-Karte
+    const r = rng(17);
+    s += `<ellipse cx="600" cy="250" rx="250" ry="130" fill="#7a2f2a" stroke="#f3efe6" stroke-width="2" opacity=".85"/>`;
+    for (let i = 0; i < 70; i++) {
+      const a = r() * Math.PI * 2, d = Math.sqrt(r());
+      s += `<circle cx="${600 + Math.cos(a) * d * 235}" cy="${250 + Math.sin(a) * d * 118}" r="${6 + r() * 12}"
+               fill="${r() > 0.5 ? '#d9773a' : '#4a6fb0'}" opacity=".35"/>`;
+    }
+    s += `<text x="600" y="410" fill="#c9c1e8" font-size="15" text-anchor="middle" font-family="sans-serif">surface of last scattering</text>`;
+    // Photonen fliegen mit Lin nach rechts
+    for (let i = 0; i < 9; i++) s += `<path d="M${120 + i * 30} ${120 + i * 37} h60" stroke="#fff6c9" stroke-width="2" opacity=".4"/>`;
+    s += tok(340, 150, 18, 'γ', '#fff6c9', { face: 'neutral', labelColor: '#fff6c9' });
+    s += lin(220, 300, { arms: 'wave', color: '#f3efe6', face: '#2a2440' });
+    return svg(s, '#07060f');
+  };
+})();

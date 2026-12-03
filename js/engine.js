@@ -475,7 +475,8 @@
   // ---------- Entwicklung: direkt in einen Raum springen ----------
   // Setzt den Spielstand zurück und startet den Raum frisch – mit den Gegenständen
   // aus scene.devItems (z. B. ['thermometer']), damit der Raum allein testbar ist.
-  GAME.jump = function (id) {
+  // tend (optional): überwiegende Haltung vorgeben, z. B. 'herz' – zum Testen der Enden.
+  GAME.jump = function (id, tend) {
     if (!GAME.scenes[id]) return;
     const s = GAME.scenes[id];
     if (busy) {
@@ -483,18 +484,30 @@
       const q = new URLSearchParams(location.search);
       q.set('scene', id);
       q.set('items', (s.devItems || []).join(','));
+      if (tend) q.set('tend', tend); else q.delete('tend');
       location.search = q.toString();
       return;
     }
     state.inventory = (s.devItems || []).slice();
     state.flags = {};
     state.visited = {};
-    state.tend = { wut: 0, klug: 0, herz: 0 };
+    state.tend = presetTend(tend);
     selectItem(null);
     renderInventory();
     goto(id);
   };
   GAME.currentScene = () => state.scene;
+  function presetTend(t) {
+    const z = { wut: 0, klug: 0, herz: 0 };
+    if (t && t in z) z[t] = 3;
+    return z;
+  }
+  // Spielstand löschen und von vorn beginnen (z. B. „Play again“ am Ende)
+  GAME.restart = function () {
+    resetSave();
+    const q = new URLSearchParams(location.search);
+    location.href = location.pathname + (q.has('debug') ? '?debug' : '');
+  };
 
   // ---------- Start ----------
   GAME.start = function (startScene) {
@@ -505,11 +518,7 @@
     const params = new URLSearchParams(location.search);
     if (params.has('debug')) document.body.classList.add('debug');
 
-    el['btn-restart'].addEventListener('click', () => {
-      if (busy) return;
-      resetSave();
-      location.href = location.pathname + (params.has('debug') ? '?debug' : '');
-    });
+    el['btn-restart'].addEventListener('click', () => GAME.restart());
     el.thermo.addEventListener('click', () => { if (!busy) guarded(cool); });
     // Rechtsklick auf der Bühne nicht das Browsermenü öffnen lassen
     el.stage.addEventListener('contextmenu', (ev) => ev.preventDefault());
@@ -520,6 +529,7 @@
     const jump = params.get('scene');
     if (jump && GAME.scenes[jump]) {
       (params.get('items') || '').split(',').filter(Boolean).forEach((i) => state.inventory.push(i));
+      state.tend = presetTend(params.get('tend'));
       renderInventory();
       return goto(jump);
     }
