@@ -29,6 +29,7 @@
 
   function setDev(on) {
     document.body.classList.toggle('dev-on', on);
+    if (GAME.fitTopbar) GAME.fitTopbar();
     try { localStorage.setItem(DEV_KEY, on ? '1' : '0'); } catch (e) { /* egal */ }
   }
 

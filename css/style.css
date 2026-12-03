@@ -274,3 +274,14 @@ body.no-dev #btn-dev { display: none; }
 .lang-btn.active { opacity: 1; border-color: var(--accent); }
 #scene-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #menu button, #btn-dev { white-space: nowrap; }
+
+/* ---------- Kopfzeile: nie überlappen ---------- */
+#topbar { flex-wrap: nowrap; }
+#top-left { flex: 1 1 0; }
+#menu { flex: 1 0 0; justify-content: flex-end; }
+#btn-dev, #menu, #thermo { flex-shrink: 0; }
+#scene-title { min-width: 0; }
+/* Wenn es eng wird (per JS gesetzt): Thermometer in eine eigene zweite Zeile */
+#topbar.two-rows { flex-wrap: wrap; row-gap: 6px; }
+#topbar.two-rows #thermo { order: 3; flex: 0 0 100%; justify-content: center; }
+body.topbar-two-rows #game { width: min(100%, calc((100vh - 290px) * 16 / 9), 1280px); }

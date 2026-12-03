@@ -304,6 +304,7 @@
     el['thermo-t'].innerHTML = tr(t);
     if ('logT' in opts) setThermoBar(opts.logT);
     el.thermo.classList.toggle('hidden-thermo', !has('thermometer') && !opts.always);
+    fitTopbar();
     if (opts.flash) {
       el.thermo.classList.add('flash');
       setTimeout(() => el.thermo.classList.remove('flash'), 900);
@@ -533,12 +534,41 @@
     GAME.lang = lang === 'de' ? 'de' : 'en';
     try { localStorage.setItem(LANG_KEY, GAME.lang); } catch (e) { /* egal */ }
     applyStaticUI();
+    fitTopbar();
     if (state.scene) renderScene();
     renderInventory();
     if (selectedItem) selectItem(selectedItem);
     relabelTextbox();
     if (GAME.onLangChange) GAME.onLangChange();
   };
+
+  // ---------- Kopfzeile: Thermometer bei Platzmangel in eine zweite Zeile ----------
+  // Der Raumtitel soll mindestens TITLE_MIN Pixel behalten, nichts darf sich überlappen.
+  const TITLE_MIN = 140;
+  function fitTopbar() {
+    const tb = $('topbar');
+    if (!tb) return;
+    const was = tb.classList.contains('two-rows');
+    tb.classList.remove('two-rows');
+    document.body.classList.remove('topbar-two-rows');
+    const cs = getComputedStyle(tb);
+    const inner = tb.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const gap = parseFloat(cs.columnGap) || 12;
+    const dev = $('btn-dev');
+    const devW = dev && dev.offsetParent ? dev.offsetWidth + 10 : 0;
+    // Thermometer steht mittig: links und rechts bekommen je die Hälfte des restlichen Platzes
+    const menuW = Array.from($('menu').children).reduce((w, c) => w + c.offsetWidth + 6, 0);
+    const need = el.thermo.scrollWidth + 2 * gap + 2 * Math.max(devW + TITLE_MIN, menuW);
+    const two = need > inner;
+    tb.classList.toggle('two-rows', two);
+    document.body.classList.toggle('topbar-two-rows', two);
+    // Die Spielbreite hängt an der Zeilenzahl – nach einem Wechsel einmal neu messen
+    if (two !== was) requestAnimationFrame(() => {
+      const again = $('topbar').clientWidth;
+      if (Math.abs(again - tb.clientWidth) > 1) fitTopbar();
+    });
+  }
+  GAME.fitTopbar = fitTopbar;
 
   // ---------- Entwicklung: direkt in einen Raum springen ----------
   // Setzt den Spielstand zurück und startet den Raum frisch – mit den Gegenständen
@@ -590,6 +620,7 @@
     el.thermo.addEventListener('click', () => { if (!busy) guarded(cool); });
     document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => GAME.setLang(b.dataset.lang)));
     applyStaticUI();
+    window.addEventListener('resize', fitTopbar);
     // Rechtsklick auf der Bühne nicht das Browsermenü öffnen lassen
     el.stage.addEventListener('contextmenu', (ev) => ev.preventDefault());
     // Klick ins Leere hebt die Gegenstandsauswahl auf
