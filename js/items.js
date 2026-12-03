@@ -39,8 +39,8 @@
   };
 
   I.leptonen = {
-    name: 'Lepton excess',
+    name: 'Lepton asymmetry',
     icon: icons.leptonen,
-    desc: 'A few more leptons than antileptons, left behind by N. Not baryons – not yet.',
+    desc: 'A few more antileptons than leptons, left behind by N. Not baryons – not yet.',
   };
 })();

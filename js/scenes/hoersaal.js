@@ -128,7 +128,7 @@
     },
     tunneln2: {
       speaker: 'Lecturer',
-      text: 'This process is exponentially suppressed. For our observable universe over its entire history so far, you get a probability of roughly 10<sup>−330</sup>.',
+      text: 'This process is exponentially suppressed. The probability for such a tunnelling event anywhere in our Hubble volume within one Hubble time is roughly 10<sup>−330</sup>.',
       next: 'frage',
     },
     frage: {

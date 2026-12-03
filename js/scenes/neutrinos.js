@@ -16,7 +16,7 @@
     return g.overlay((root, finish) => {
       root.innerHTML = `
         <h2>Let go</h2>
-        <p>Neutrinos only feel the weak force. Their interaction rate falls like Γ ∝ T⁵, the expansion rate only like H ∝ T².
+        <p>Apart from gravity, neutrinos only feel the weak force. Their interaction rate falls like Γ ∝ T⁵, the expansion rate only like H ∝ T².
            Cool the universe until the neutrinos can no longer keep up – where Γ = H – and press “Decouple”.</p>
         <svg viewBox="0 0 800 230" id="plot">
           <line x1="60" y1="200" x2="780" y2="200" stroke="#a49db3"/><line x1="60" y1="10" x2="60" y2="200" stroke="#a49db3"/>

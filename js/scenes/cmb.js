@@ -19,7 +19,7 @@
     },
     frage: {
       speaker: 'Photon',
-      text: 'But most of us have never met. There was not enough time for light to cross between us. How can we all be the same?',
+      text: 'But most of us have never met. Without help, the sky we will form would consist of about ten thousand patches that light never had time to connect. How can we all be the same?',
       next: 'antwort',
     },
     antwort: {

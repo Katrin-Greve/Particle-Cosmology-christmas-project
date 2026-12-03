@@ -49,8 +49,8 @@
           $('msg').textContent = 'Deuterium could have survived earlier – and nature does not wait. Fusion starts as soon as the bottleneck opens. Go back a little.';
         } else {
           root.querySelector('#ok').disabled = true;
-          $('msg').innerHTML = `The bottleneck opens. Within seconds, almost every neutron ends up in helium-4.<br>
-            Helium mass fraction Y ≈ 2(n/p)/(1 + n/p) ≈ <b>${w.Y.toFixed(2)}</b> – about a quarter of all ordinary matter.`;
+          $('msg').innerHTML = `The bottleneck opens. Soon almost every remaining neutron ends up in helium-4.<br>
+            Helium mass fraction Y ≈ 2(n/p)/(1 + n/p) ≈ <b>${w.Y.toFixed(2)}</b> with n/p ≈ 1/${(1 / w.np).toFixed(1)} – about a quarter of all ordinary matter.`;
           setTimeout(() => finish(true), 2600);
         }
       });
@@ -90,7 +90,7 @@
     },
     danach: {
       speaker: 'Neutron',
-      text: 'Inside helium, I am safe. No clock anymore. But many of us ran out of time before the bottleneck opened.',
+      text: 'Inside helium, I am safe. No clock anymore. But almost a quarter of us ran out of time before the bottleneck opened.',
       next: 'wahl',
     },
     wahl: {

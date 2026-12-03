@@ -8,7 +8,8 @@
  *        (3) nur bei FOPT – aber EW-Crossover (Higgs zu schwer) → neue Physik nötig
  *  - Lösung im Spiel: Leptogenese (Standardszenario, in den Folien bisher nur erwähnt):
  *    schweres rechtshändiges Neutrino N zerfällt außerhalb des Gleichgewichts und CP-verletzend
- *    → Leptonüberschuss → Sphaleronen wandeln etwa ein Drittel in Baryonüberschuss um (B = 28/79 (B−L)).
+ *    → Antileptonüberschuss (L < 0, also B−L > 0) → Sphaleronen: B = 28/79 (B−L) ≈ ein Drittel, positiv.
+ *    (Vorzeichen wichtig: ein Leptonüberschuss würde zu Antibaryonen führen.)
  *
  * Ablauf:
  *  1. Lin bekommt „Sakharov's list“ (Inventar, Rechtsklick zeigt den Stand).
@@ -71,7 +72,7 @@
     falsch2: { speaker: 'Sphaleron', text: 'Then I would not be very interesting.', next: 'quiz' },
     richtig: {
       speaker: 'Sphaleron',
-      text: 'Right. I conserve B − L. If B − L is zero, I can only wash an asymmetry out, never create one. Bring me an excess in B − L – in leptons, for example – and I will turn part of it into baryons.',
+      text: 'Right. I conserve B − L. If B − L is zero, I can only wash an asymmetry out, never create one. Bring me a nonzero B − L – an asymmetry between leptons and antileptons, for example – and I will turn part of it into a baryon asymmetry.',
       run: (g) => g.flag('s1', true),
       next: 'end',
     },
@@ -127,18 +128,18 @@
     },
     cp: {
       speaker: 'N',
-      text: 'My couplings are complex. I decay into leptons a little more often than into antileptons. My mirror image would not.',
+      text: 'My couplings are complex. I decay into antileptons a little more often than into leptons. My CP mirror image would do the opposite.',
       run: (g) => g.flag('nCP', true),
       next: 'menu',
     },
     zerfall: {
       speaker: 'N',
-      text: 'I will decay. I will leave behind a small excess of leptons. What happens to it after that is up to the sphaleron.',
+      text: 'I will decay. I will leave behind a small excess of antileptons. What happens to it after that is up to the sphaleron.',
       next: 'weg',
     },
     weg: {
       speaker: '',
-      text: 'N decays. Where it was, a faint glow remains: a few more leptons than antileptons.',
+      text: 'N decays. Where it was, a faint glow remains: a few more antileptons than leptons.',
       run: (g) => { g.flag('nZerfallen', true); g.give('leptonen'); g.redraw(); },
       next: 'lin',
     },
@@ -161,7 +162,7 @@
       text: '',
       choices: [
         { text: 'A billion pairs wiped out, and one leftover gets to be everything. That\'s not a universe, that\'s a lottery.', tend: 'wut', next: 'a' },
-        { text: 'It\'s not luck. One part in a billion – η ≈ 6 × 10⁻¹⁰ – follows from three conditions anyone can check.', tend: 'klug', next: 'a' },
+        { text: 'It\'s not luck. This tiny excess is what we still measure today – η ≈ 6 × 10⁻¹⁰ baryons per photon – and it follows from three conditions anyone can check.', tend: 'klug', next: 'a' },
         { text: 'All those pairs will vanish so that the rest of us can exist. Someone should remember them.', tend: 'herz', next: 'a' },
       ],
     },
@@ -217,11 +218,11 @@
           async leptonen(g) {
             if (!g.flag('s1')) return g.say('Sphaleron', 'What would you like me to do with that?');
             g.take('leptonen');
-            await g.say('Sphaleron', 'An excess in B − L. Now I have something to work with.');
+            await g.say('Sphaleron', 'More antileptons than leptons – so B − L is no longer zero. Now I have something to work with.');
             g.flag('umgewandelt', true);
             g.flag('asymmetrie', true);
             g.redraw();
-            await g.say('', 'The sphaleron hops, again and again. About a third of the lepton excess becomes an excess of baryons.');
+            await g.say('', 'The sphaleron hops, again and again. Each hop turns antileptons into baryons. In the end, about a third of the B − L asymmetry shows up as an excess of baryons over antibaryons.');
             await g.say('', 'Slowly, almost invisibly, the scale tips.');
           },
         },

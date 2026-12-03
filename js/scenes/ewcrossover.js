@@ -30,7 +30,7 @@
       const order = ['e', 'W', 'γ', 't', 'τ', 'Z', 'b']; // gemischt
       root.innerHTML = `
         <h2>Weigh them</h2>
-        <p>Every particle's mass is its coupling to the Higgs field times v ≈ 246 GeV.
+        <p>Every particle's mass is proportional to its coupling to the Higgs field times v ≈ 246 GeV.
            Click the particles from <b>heaviest to lightest</b>. One of them does not couple to the Higgs at all – put it aside.</p>
         <div class="overlay-row" id="pool" style="flex-wrap:wrap"></div>
         <div class="overlay-row"><span class="val">heaviest →</span><span id="reihe" style="flex:1"></span></div>
@@ -118,7 +118,7 @@
       text: '',
       choices: [
         { text: "Heaviest – and you decay before you can even form a bound state. Rankings don't make anyone last.", tend: 'wut', next: 'a_wut' },
-        { text: "Your mass is just your coupling times v. It says how strongly you feel the Higgs field, not what you're worth.", tend: 'klug', next: 'a_klug' },
+        { text: "Your mass is just your coupling to the Higgs times v. It says how strongly you feel the Higgs field, not what you're worth.", tend: 'klug', next: 'a_klug' },
         { text: "(To the photon) And you got nothing – but you're the one who will carry light across the universe.", tend: 'herz', next: 'a_herz' },
       ],
     },
@@ -143,7 +143,7 @@
 
     async onEnter(g, { first }) {
       if (!first) return;
-      await g.say('', 'The universe has cooled to about 160 GeV. Every particle here is massless and moves at the speed of light.');
+      await g.say('', 'The universe has cooled to about 160 GeV. No particle here has a mass from the Higgs yet – everything races around at nearly the speed of light.');
       await g.say('Lin', 'Nothing weighs anything. Not yet.');
     },
 
@@ -157,7 +157,7 @@
         name: 'Particles', x: 340, y: 380, w: 430, h: 100,
         look: 'Top, Z, W, bottom, tau, electron.',
         async onClick(g) {
-          if (!g.flag('higgsAn')) return g.say('Lin', 'They all race past at the speed of light. None of them has a mass yet.');
+          if (!g.flag('higgsAn')) return g.say('Lin', 'They all race past at nearly the speed of light. None of them has a mass from the Higgs yet.');
           if (!g.flag('massen')) {
             if (await wiegen(g)) {
               g.flag('massen', true);

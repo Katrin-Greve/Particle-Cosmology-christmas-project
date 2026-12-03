@@ -103,7 +103,7 @@
     },
     pt: {
       speaker: 'Quarks',
-      text: 'Not in the strict sense. Like the Higgs before, it is a crossover: smooth, but very fast.',
+      text: 'Not in the strict sense. Like the Higgs before, it is a crossover: smooth, without bubbles – but over a fairly narrow range of temperatures.',
       next: 'menu',
     },
     spiel: {
