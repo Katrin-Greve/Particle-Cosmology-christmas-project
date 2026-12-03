@@ -24,38 +24,42 @@
   function freezeOut(g) {
     return g.overlay((root, finish) => {
       root.innerHTML = `
-        <h2>Freeze-out</h2>
-        <p>The WIMPs stop annihilating once their rate Γ = n⟨σv⟩ drops below the Hubble rate H.
+        <h2>${GAME.t('Freeze-out', 'Ausfrieren')}</h2>
+        <p>${GAME.t(`The WIMPs stop annihilating once their rate Γ = n⟨σv⟩ drops below the Hubble rate H.
            Whatever is left then stays – forever. Today, dark matter makes up <b>Ω ≈ 0.26</b> of the universe.
-           Choose the WIMP mass and annihilation cross section so that exactly that much is left over.</p>
-        <div class="overlay-row"><span style="min-width:150px">cross section σ</span>
+           Choose the WIMP mass and annihilation cross section so that exactly that much is left over.`,
+           `Die WIMPs hören auf zu annihilieren, sobald ihre Rate Γ = n⟨σv⟩ unter die Hubble-Rate H fällt.
+           Was dann übrig ist, bleibt – für immer. Heute macht Dunkle Materie <b>Ω ≈ 0,26</b> des Universums aus.
+           Wähle WIMP-Masse und Annihilations-Wirkungsquerschnitt so, dass genau so viel übrig bleibt.`)}</p>
+        <div class="overlay-row"><span style="min-width:150px">${GAME.t('cross section σ', 'Wirkungsquerschnitt σ')}</span>
           <input id="s" type="range" min="-11" max="-6" step="0.05" value="-10"></div>
         <div class="overlay-row"><span class="val" id="sval"></span></div>
-        <div class="overlay-row"><span style="min-width:150px">WIMP mass m</span>
+        <div class="overlay-row"><span style="min-width:150px">${GAME.t('WIMP mass m', 'WIMP-Masse m')}</span>
           <input id="m" type="range" min="1" max="3" step="0.02" value="2"></div>
         <div class="overlay-row"><span class="val" id="mval"></span></div>
         <div class="overlay-row"><span class="val" id="res" style="font-size:18px"></span></div>
         <p id="msg" style="min-height:2.9em"></p>
-        <button class="overlay-ok" id="ok" disabled>Freeze out</button>`;
+        <button class="overlay-ok" id="ok" disabled>${GAME.t('Freeze out', 'Ausfrieren')}</button>`;
       const $ = (id) => root.querySelector('#' + id);
       const sup = (x) => {
         const e = Math.floor(Math.log10(x));
-        return `${(x / Math.pow(10, e)).toFixed(1)} × 10<sup>${e}</sup>`;
+        return `${num((x / Math.pow(10, e)).toFixed(1))} × 10<sup>${e}</sup>`;
       };
       function update() {
         const sigma = Math.pow(10, +$('s').value);
         const m = Math.pow(10, +$('m').value);
         const r = omega(sigma, m);
         $('sval').innerHTML = `σ ≈ ${sup(sigma)} GeV<sup>−2</sup> &nbsp;(⟨σv⟩ ≈ ${sup(sigma * GEV2_TO_CM3S)} cm³/s)`;
-        $('mval').innerHTML = `m ≈ ${m.toFixed(0)} GeV &nbsp;→ freeze-out at T ≈ m/${r.L.toFixed(0)} ≈ ${r.Tfo.toFixed(1)} GeV`;
-        $('res').innerHTML = `Ω<sub>DM</sub> today ≈ ${r.om < 100 ? r.om.toFixed(2) : sup(r.om)}`;
+        $('mval').innerHTML = GAME.t(`m ≈ ${m.toFixed(0)} GeV &nbsp;→ freeze-out at T ≈ m/${r.L.toFixed(0)} ≈ ${r.Tfo.toFixed(1)} GeV`,
+          `m ≈ ${m.toFixed(0)} GeV &nbsp;→ Ausfrieren bei T ≈ m/${r.L.toFixed(0)} ≈ ${num(r.Tfo.toFixed(1))} GeV`);
+        $('res').innerHTML = `Ω<sub>DM</sub> ${GAME.t('today', 'heute')} ≈ ${r.om < 100 ? num(r.om.toFixed(2)) : sup(r.om)}`;
         const ok = r.om > 0.22 && r.om < 0.30;
         $('ok').disabled = !ok;
-        $('msg').innerHTML = ok
+        $('msg').innerHTML = GAME.tr(ok
           ? 'That is the observed amount. Notice: changing the mass barely matters – the cross section decides.'
           : r.om >= 0.30
             ? 'Too much dark matter: with a small cross section the WIMPs stop annihilating too early.'
-            : 'Too little: with a large cross section they keep annihilating for longer, and almost nothing is left.';
+            : 'Too little: with a large cross section they keep annihilating for longer, and almost nothing is left.');
       }
       $('s').addEventListener('input', update);
       $('m').addEventListener('input', update);

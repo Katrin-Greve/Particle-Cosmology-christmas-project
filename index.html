@@ -9,7 +9,10 @@
 <body>
   <div id="game">
     <header id="topbar">
-      <div id="scene-title"></div>
+      <div id="top-left">
+        <button id="btn-dev" title="Show or hide the room list">Developer mode</button>
+        <div id="scene-title"></div>
+      </div>
       <div id="thermo" title="Lin's thermometer – click to let the universe cool down">
         <span class="thermo-icon">🌡</span>
         <span class="thermo-label">T</span> <span id="thermo-T">–</span>
@@ -19,7 +22,19 @@
         <span class="cool-hint">◂ cool down</span>
       </div>
       <div id="menu">
-        <button id="btn-restart" title="Restart the game">Restart</button>
+        <button id="btn-restart">Restart</button>
+        <button class="lang-btn" data-lang="de" title="Deutsch" aria-label="Deutsch">
+          <svg viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#D00"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>
+        </button>
+        <button class="lang-btn" data-lang="en" title="English" aria-label="English">
+          <svg viewBox="0 0 60 30"><clipPath id="uk-s"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+            <clipPath id="uk-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+            <g clip-path="url(#uk-s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+              <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+              <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk-t)" stroke="#C8102E" stroke-width="4"/>
+              <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+              <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>
+        </button>
       </div>
     </header>
 
@@ -51,6 +66,7 @@
   <script src="js/engine.js"></script>
   <script src="js/art.js"></script>
   <script src="js/art-rooms.js"></script>
+  <script src="js/i18n-de.js"></script>
   <script src="js/items.js"></script>
   <script src="js/scenes/hoersaal.js"></script>
   <script src="js/scenes/inflation.js"></script>

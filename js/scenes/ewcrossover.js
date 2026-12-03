@@ -29,14 +29,16 @@
     return g.overlay((root, finish) => {
       const order = ['e', 'W', 'γ', 't', 'τ', 'Z', 'b']; // gemischt
       root.innerHTML = `
-        <h2>Weigh them</h2>
-        <p>Every particle's mass is proportional to its coupling to the Higgs field times v ≈ 246 GeV.
-           Click the particles from <b>heaviest to lightest</b>. One of them does not couple to the Higgs at all – put it aside.</p>
+        <h2>${GAME.t('Weigh them', 'Wiegen')}</h2>
+        <p>${GAME.t(`Every particle's mass is proportional to its coupling to the Higgs field times v ≈ 246 GeV.
+           Click the particles from <b>heaviest to lightest</b>. One of them does not couple to the Higgs at all – put it aside.`,
+           `Die Masse jedes Teilchens ist proportional zu seiner Kopplung an das Higgs-Feld mal v ≈ 246 GeV.
+           Klicke die Teilchen <b>vom schwersten zum leichtesten</b> an. Eines koppelt gar nicht an das Higgs – leg es beiseite.`)}</p>
         <div class="overlay-row" id="pool" style="flex-wrap:wrap"></div>
-        <div class="overlay-row"><span class="val">heaviest →</span><span id="reihe" style="flex:1"></span></div>
-        <div class="overlay-row"><span class="val">massless:</span><span id="masselos"></span></div>
+        <div class="overlay-row"><span class="val">${GAME.t('heaviest →', 'am schwersten →')}</span><span id="reihe" style="flex:1"></span></div>
+        <div class="overlay-row"><span class="val">${GAME.t('massless:', 'masselos:')}</span><span id="masselos"></span></div>
         <p id="msg" style="min-height:2.9em"></p>
-        <button class="overlay-ok" id="ok" disabled>Done</button>`;
+        <button class="overlay-ok" id="ok" disabled>${GAME.t('Done', 'Fertig')}</button>`;
       const $ = (id) => root.querySelector('#' + id);
       let next = 0, photon = false;
       order.forEach((l) => {
@@ -48,16 +50,17 @@
           if (l === 'γ') {
             photon = true;
             b.disabled = true;
-            $('masselos').textContent = 'γ (photon)';
-            $('msg').textContent = 'Right – the photon does not couple to the Higgs. It stays massless (so do the gluons).';
+            $('masselos').textContent = GAME.t('γ (photon)', 'γ (Photon)');
+            $('msg').textContent = GAME.tr('Right – the photon does not couple to the Higgs. It stays massless (so do the gluons).');
           } else if (l === MASSEN[next].l) {
             const x = MASSEN[next++];
             b.disabled = true;
-            $('reihe').innerHTML += `<span style="margin-right:14px"><b>${x.l}</b> ${x.m}</span>`;
-            $('msg').textContent = `${x.name}: ${x.m}.`;
+            $('reihe').innerHTML += `<span style="margin-right:14px"><b>${x.l}</b> ${num(x.m)}</span>`;
+            $('msg').textContent = `${GAME.tr(x.name)}: ${num(x.m)}.`;
           } else {
             const x = MASSEN.find((y) => y.l === l);
-            $('msg').textContent = `Not yet – something heavier than the ${x.name} is still left.`;
+            $('msg').textContent = GAME.t(`Not yet – something heavier than the ${x.name} is still left.`,
+              `Noch nicht – es ist noch etwas Schwereres übrig als ${GAME.tr('the ' + x.name)}.`);
           }
           $('ok').disabled = !(photon && next === MASSEN.length);
         });

@@ -123,7 +123,7 @@
         });
         return h + `<text x="${x}" y="${y + 62}" fill="#f3efe6" font-size="15" text-anchor="middle" font-family="sans-serif">${name}</text>`;
       };
-      s += had(450, 180, 'proton', ['u', 'u', 'd']) + had(640, 180, 'neutron', ['u', 'd', 'd']) + had(820, 300, 'pion', ['u', 'd̄']);
+      s += had(450, 180, GAME.tr('proton'), ['u', 'u', 'd']) + had(640, 180, GAME.tr('neutron'), ['u', 'd', 'd']) + had(820, 300, GAME.tr('pion'), ['u', 'd̄']);
     }
     s += lin(220, 300, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
     return svg(s, '#1a0812');
@@ -206,7 +206,7 @@
       s += `<circle cx="${600 + Math.cos(a) * d * 235}" cy="${250 + Math.sin(a) * d * 118}" r="${6 + r() * 12}"
                fill="${r() > 0.5 ? '#d9773a' : '#4a6fb0'}" opacity=".35"/>`;
     }
-    s += `<text x="600" y="410" fill="#c9c1e8" font-size="15" text-anchor="middle" font-family="sans-serif">surface of last scattering</text>`;
+    s += `<text x="600" y="410" fill="#c9c1e8" font-size="15" text-anchor="middle" font-family="sans-serif">${GAME.tr('surface of last scattering')}</text>`;
     // Photonen fliegen mit Lin nach rechts
     for (let i = 0; i < 9; i++) s += `<path d="M${120 + i * 30} ${120 + i * 37} h60" stroke="#fff6c9" stroke-width="2" opacity=".4"/>`;
     s += tok(340, 150, 18, 'γ', '#fff6c9', { face: 'neutral', labelColor: '#fff6c9' });

@@ -26,21 +26,24 @@
   function binden(g) {
     return g.overlay((root, finish) => {
       root.innerHTML = `
-        <h2>Bind them</h2>
-        <p>Below about 160 MeV, quarks cannot be alone. Every group has to be <b>colour-neutral</b>:
+        <h2>${GAME.t('Bind them', 'Binde sie')}</h2>
+        <p>${GAME.t(`Below about 160 MeV, quarks cannot be alone. Every group has to be <b>colour-neutral</b>:
            three quarks with red, green and blue – or a quark together with an antiquark of the matching anti-colour.
-           Select quarks, then press “Bind”. Bind all of them.</p>
+           Select quarks, then press “Bind”. Bind all of them.`,
+           `Unterhalb von etwa 160 MeV können Quarks nicht allein sein. Jede Gruppe muss <b>farbneutral</b> sein:
+           drei Quarks mit Rot, Grün und Blau – oder ein Quark zusammen mit einem Antiquark der passenden Antifarbe.
+           Wähle Quarks aus und drücke „Binden“. Binde alle.`)}</p>
         <div class="overlay-row" id="pool" style="flex-wrap:wrap;gap:10px"></div>
-        <div class="overlay-row"><button id="bind">Bind</button><span class="val" id="hadronen" style="flex:1"></span></div>
+        <div class="overlay-row"><button id="bind">${GAME.t('Bind', 'Binden')}</button><span class="val" id="hadronen" style="flex:1"></span></div>
         <p id="msg" style="min-height:2.9em"></p>
-        <button class="overlay-ok" id="ok" disabled>Done</button>`;
+        <button class="overlay-ok" id="ok" disabled>${GAME.t('Done', 'Fertig')}</button>`;
       const $ = (id) => root.querySelector('#' + id);
       const sel = new Set();
       const used = new Set();
       const btns = TOKENS.map((t, i) => {
         const b = document.createElement('button');
         b.dataset.i = i;
-        b.innerHTML = `<b style="font-family:serif;font-size:20px">${t.f}</b><br><span style="font-size:11px">${NAME[t.c]}</span>`;
+        b.innerHTML = `<b style="font-family:serif;font-size:20px">${t.f}</b><br><span style="font-size:11px">${GAME.tr(NAME[t.c])}</span>`;
         b.style.cssText = `min-width:64px;border:3px solid ${FARBE[t.c]};background:${FARBE[t.c]}33`;
         b.addEventListener('click', () => {
           if (used.has(i)) return;
@@ -57,24 +60,24 @@
           const cs = new Set(s.map((t) => t.c));
           ok = cs.size === 3;
           name = name3(s);
-          if (!ok) $('msg').textContent = 'Not colour-neutral: a baryon needs one red, one green and one blue quark.';
+          if (!ok) $('msg').textContent = GAME.tr('Not colour-neutral: a baryon needs one red, one green and one blue quark.');
         } else if (s.length === 2) {
           const q = s.find((t) => !t.anti), a = s.find((t) => t.anti);
           ok = !!(q && a && a.c === q.c + 'bar');
           name = q && q.f === 'u' ? 'π⁺ (u d̄)' : 'neutral meson (d d̄)';
-          if (!ok) $('msg').textContent = 'Not colour-neutral: a meson needs a quark and an antiquark with the matching anti-colour.';
+          if (!ok) $('msg').textContent = GAME.tr('Not colour-neutral: a meson needs a quark and an antiquark with the matching anti-colour.');
         } else {
-          $('msg').textContent = 'Hadrons come as three quarks (baryons) or a quark and an antiquark (mesons).';
+          $('msg').textContent = GAME.tr('Hadrons come as three quarks (baryons) or a quark and an antiquark (mesons).');
         }
         if (ok) {
           [...sel].forEach((i) => { used.add(i); btns[i].disabled = true; btns[i].style.boxShadow = ''; });
-          $('hadronen').innerHTML += `<span style="margin-right:14px">${name}</span>`;
-          $('msg').textContent = `Bound: ${name}. Colour-neutral.`;
+          $('hadronen').innerHTML += `<span style="margin-right:14px">${GAME.tr(name)}</span>`;
+          $('msg').textContent = GAME.t(`Bound: ${name}. Colour-neutral.`, `Gebunden: ${GAME.tr(name)}. Farbneutral.`);
         }
         sel.clear();
         btns.forEach((b, i) => { if (!used.has(i)) b.style.boxShadow = ''; });
         $('ok').disabled = used.size !== TOKENS.length;
-        if (used.size === TOKENS.length) $('msg').textContent = 'Every quark is bound. Not one of them will ever be seen alone again.';
+        if (used.size === TOKENS.length) $('msg').textContent = GAME.tr('Every quark is bound. Not one of them will ever be seen alone again.');
       });
       $('ok').addEventListener('click', () => finish(true));
     });

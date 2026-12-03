@@ -16,7 +16,8 @@
     icon: icons.thermometer,
     async onLook(g) {
       const T = document.getElementById('thermo-T').textContent;
-      await g.say('Lin', `It reads ${T}. Not the temperature of the room – the temperature of the universe.`);
+      await g.say('Lin', GAME.t(`It reads ${T}. Not the temperature of the room – the temperature of the universe.`,
+        `Es zeigt ${T}. Nicht die Temperatur des Raums – die Temperatur des Universums.`));
     },
   };
 
@@ -31,10 +32,15 @@
         : f('s2sm') ? '✗ Standard Model: far too little CP violation' : '?';
       const z3 = f('nZerfallen') ? '✔ N decays out of equilibrium'
         : f('s3sm') ? '✗ Standard Model: no bubbles, only a crossover' : '?';
-      await g.say('', `<b>Sakharov's conditions for making more matter than antimatter</b><br>
+      const tr = GAME.tr;
+      await g.say('', GAME.t(`<b>Sakharov's conditions for making more matter than antimatter</b><br>
         1. Baryon number violation – ${z1}<br>
         2. C and CP violation – ${z2}<br>
-        3. Departure from thermal equilibrium – ${z3}`);
+        3. Departure from thermal equilibrium – ${z3}`,
+        `<b>Sakharows Bedingungen, um mehr Materie als Antimaterie zu erzeugen</b><br>
+        1. Verletzung der Baryonenzahl – ${tr(z1)}<br>
+        2. C- und CP-Verletzung – ${tr(z2)}<br>
+        3. Abweichung vom thermischen Gleichgewicht – ${tr(z3)}`));
     },
   };
 

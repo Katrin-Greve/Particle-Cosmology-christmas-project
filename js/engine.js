@@ -23,6 +23,29 @@
     art: {},
   });
 
+  // ---------- Sprache (Englisch / Deutsch) ----------
+  /*
+   * Alle Texte stehen im Code auf Englisch. js/i18n-de.js füllt GAME.de mit
+   * { "englischer Text": "deutscher Text" }. tr() übersetzt beim Anzeigen.
+   * Für zusammengesetzte Texte (Minispiele): GAME.t('english', 'deutsch').
+   */
+  const LANG_KEY = 'lin-cosmo-lang';
+  GAME.de = GAME.de || {};
+  GAME.lang = (() => {
+    try { return localStorage.getItem(LANG_KEY) === 'de' ? 'de' : 'en'; } catch (e) { return 'en'; }
+  })();
+  GAME.missing = new Set(); // zum Testen: fehlende Übersetzungen
+  function tr(s) {
+    if (GAME.lang !== 'de' || typeof s !== 'string' || !s) return s;
+    if (Object.prototype.hasOwnProperty.call(GAME.de, s)) return GAME.de[s];
+    if (/[A-Za-z]{2}/.test(s)) GAME.missing.add(s);
+    return s;
+  }
+  GAME.tr = tr;
+  GAME.t = (en, de) => (GAME.lang === 'de' ? de : en);
+  // Dezimalzahl als Text im Sprachformat: 2.7 → „2,7“ auf Deutsch
+  window.num = GAME.num = (x) => (GAME.lang === 'de' ? String(x).replace('.', ',') : String(x));
+
   // ---------- Spielzustand ----------
   const state = {
     scene: null,
@@ -80,12 +103,13 @@
       options.forEach((opt, i) => {
         const b = document.createElement('button');
         const label = typeof opt === 'string' ? opt : opt.text;
+        b.dataset.raw = label;
         if (opt && opt.tend) {
           b.classList.add('tend', 'tend-' + opt.tend);
           b.innerHTML = `<span class="tend-icon" title="${TEND_LABEL[opt.tend]}">${TEND_ICON[opt.tend]}</span>`;
-          b.appendChild(document.createTextNode(label));
+          b.appendChild(document.createTextNode(tr(label)));
         } else {
-          b.textContent = label;
+          b.textContent = tr(label);
         }
         b.addEventListener('click', (ev) => {
           ev.stopPropagation();
@@ -98,11 +122,24 @@
     });
   }
 
+  let lastBox = null;
   function showTextbox(speaker, text) {
+    lastBox = { speaker, text };
     el.textbox.classList.remove('hidden');
-    el.speaker.textContent = speaker || '';
+    el.speaker.textContent = tr(speaker || '');
     el.speaker.className = !speaker ? 'narrator' : speaker === 'Lin' ? 'lin' : 'other';
-    el.text.innerHTML = text;
+    el.text.innerHTML = tr(text);
+  }
+  function relabelTextbox() {
+    if (lastBox && !el.textbox.classList.contains('hidden')) {
+      el.speaker.textContent = tr(lastBox.speaker || '');
+      el.text.innerHTML = tr(lastBox.text);
+    }
+    el.choices.querySelectorAll('button').forEach((b) => {
+      const span = b.querySelector('.tend-icon');
+      b.textContent = tr(b.dataset.raw);
+      if (span) b.prepend(span);
+    });
   }
 
   function hideTextbox() {
@@ -165,7 +202,7 @@
   function selectItem(id) {
     selectedItem = id;
     document.body.classList.toggle('item-selected', !!id);
-    el['inv-hint'].textContent = id ? `Use ${GAME.items[id].name} with …` : '';
+    el['inv-hint'].textContent = id ? GAME.t(`Use ${tr(GAME.items[id].name)} with …`, `${tr(GAME.items[id].name)} benutzen mit …`) : '';
     renderInventory();
   }
 
@@ -177,7 +214,7 @@
       const d = document.createElement('div');
       d.className = 'inv-item' + (selectedItem === id ? ' selected' : '');
       d.innerHTML = item.icon;
-      d.title = item.name + ' (left click: select · right click: look)';
+      d.title = tr(item.name) + GAME.t(' (left click: select · right click: look)', ' (Linksklick: auswählen · Rechtsklick: ansehen)');
       d.addEventListener('click', () => {
         if (busy) return;
         // Ausgewählten Gegenstand auf anderen Gegenstand anwenden
@@ -203,7 +240,7 @@
     const fn = (A.combine && A.combine[b]) || (B.combine && B.combine[a]);
     selectItem(null);
     if (fn) await fn(api);
-    else await say('Lin', 'Those don\'t go together.');
+    else await say('Lin', GAME.t('Those don\'t go together.', 'Das passt nicht zusammen.'));
   }
 
   // ---------- Haltungen ----------
@@ -263,8 +300,8 @@
   }
 
   function setThermo(T, t, opts = {}) {
-    el['thermo-T'].innerHTML = T;
-    el['thermo-t'].innerHTML = t;
+    el['thermo-T'].innerHTML = tr(T);
+    el['thermo-t'].innerHTML = tr(t);
     if ('logT' in opts) setThermoBar(opts.logT);
     el.thermo.classList.toggle('hidden-thermo', !has('thermometer') && !opts.always);
     if (opts.flash) {
@@ -276,7 +313,7 @@
     const s = GAME.scenes[state.scene];
     if (!s) return;
     const ep = typeof s.epoch === 'function' ? s.epoch(api) : s.epoch || {};
-    setThermo(ep.T || '–', ep.t || '–', { logT: ep.logT });
+    setThermo(ep.T || '–', ep.t || '–', { logT: ep.logT }); // setThermo übersetzt selbst
     el.thermo.classList.toggle('ready', !!(s.canCool && s.canCool(api) && has('thermometer')));
   }
 
@@ -302,7 +339,7 @@
 
   function renderScene() {
     const s = GAME.scenes[state.scene];
-    el['scene-title'].textContent = s.title || '';
+    el['scene-title'].textContent = tr(s.title || '');
     showDebugTend();
     const bg = typeof s.background === 'function' ? s.background(api) : s.background;
     // Hintergrund: SVG-String oder Bildpfad (z. B. 'img/hoersaal.png')
@@ -352,15 +389,17 @@
       selectItem(null);
       const fn = h.onUse && (h.onUse[item] || h.onUse['*']);
       if (fn) return fn(api, item);
-      return say('Lin', `${GAME.items[item].name} and ${h.name}? No, that won\'t help.`);
+      return say('Lin', GAME.t(`${GAME.items[item].name} and ${h.name}? No, that won't help.`,
+        `${tr(GAME.items[item].name)} und ${tr(h.name)}? Nein, das bringt nichts.`));
     }
     if (h.onClick) return h.onClick(api);
     return say('Lin', h.look || h.name);
   }
 
   function showLabel(h) {
-    const verb = selectedItem ? `Use ${GAME.items[selectedItem].name} with ` : '';
-    el['hover-label'].textContent = verb + (h.name || '');
+    const it = selectedItem ? tr(GAME.items[selectedItem].name) : '';
+    const verb = selectedItem ? GAME.t(`Use ${it} with `, `${it} benutzen mit `) : '';
+    el['hover-label'].textContent = verb + tr(h.name || '');
     el['hover-label'].style.left = ((h.x + h.w / 2) / W) * 100 + '%';
     el['hover-label'].style.top = (h.y / H) * 100 + '%';
     el['hover-label'].style.display = 'block';
@@ -398,7 +437,7 @@
       const close = document.createElement('button');
       close.className = 'overlay-close';
       close.textContent = '✕';
-      close.title = 'Close';
+      close.title = GAME.t('Close', 'Schließen');
       const root = document.createElement('div');
       root.className = 'overlay-body';
       const finish = (v) => {
@@ -418,7 +457,7 @@
     const s = GAME.scenes[state.scene];
     if (!has('thermometer')) return;
     if (s.canCool && s.canCool(api) && s.onCool) return s.onCool(api);
-    return say('Lin', s.notYet || 'Not yet. There is still something to understand here.');
+    return say('Lin', s.notYet || GAME.t('Not yet. There is still something to understand here.', 'Noch nicht. Hier gibt es noch etwas zu verstehen.'));
   }
 
   // ---------- Übergänge ----------
@@ -472,6 +511,35 @@
   };
   GAME.api = api;
 
+  // ---------- Sprachwechsel ----------
+  const STATIC_UI = [
+    ['btn-restart', 'Restart', 'Neu starten'],
+    ['inv-title', 'Inventory', 'Inventar'],
+    ['continue-hint', '▼ click', '▼ klicken'],
+    ['cool-hint', '◂ cool down', '◂ abkühlen'],
+    ['btn-dev', 'Developer mode', 'Entwicklermodus'],
+  ];
+  function applyStaticUI() {
+    document.documentElement.lang = GAME.lang;
+    STATIC_UI.forEach(([id, en, de]) => {
+      document.querySelectorAll('#' + id + ', .' + id).forEach((n) => (n.textContent = GAME.t(en, de)));
+    });
+    el.thermo.title = GAME.t("Lin's thermometer – click to let the universe cool down",
+      'Lins Thermometer – Klick: Universum abkühlen lassen');
+    document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === GAME.lang));
+    document.title = GAME.t('Lin and the Beginning of Everything', 'Lin und der Anfang von allem');
+  }
+  GAME.setLang = function (lang) {
+    GAME.lang = lang === 'de' ? 'de' : 'en';
+    try { localStorage.setItem(LANG_KEY, GAME.lang); } catch (e) { /* egal */ }
+    applyStaticUI();
+    if (state.scene) renderScene();
+    renderInventory();
+    if (selectedItem) selectItem(selectedItem);
+    relabelTextbox();
+    if (GAME.onLangChange) GAME.onLangChange();
+  };
+
   // ---------- Entwicklung: direkt in einen Raum springen ----------
   // Setzt den Spielstand zurück und startet den Raum frisch – mit den Gegenständen
   // aus scene.devItems (z. B. ['thermometer']), damit der Raum allein testbar ist.
@@ -520,6 +588,8 @@
 
     el['btn-restart'].addEventListener('click', () => GAME.restart());
     el.thermo.addEventListener('click', () => { if (!busy) guarded(cool); });
+    document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => GAME.setLang(b.dataset.lang)));
+    applyStaticUI();
     // Rechtsklick auf der Bühne nicht das Browsermenü öffnen lassen
     el.stage.addEventListener('contextmenu', (ev) => ev.preventDefault());
     // Klick ins Leere hebt die Gegenstandsauswahl auf

@@ -223,7 +223,8 @@ body.busy #hotspots { pointer-events: none; }
 .overlay-ok:disabled { opacity: .4; cursor: default; }
 
 /* ---------- Entwicklungsleiste (GAME.DEV) ---------- */
-body.dev { padding-left: 190px; }
+body.dev.dev-on { padding-left: 190px; }
+body:not(.dev-on) #devbar { display: none; }
 #devbar {
   position: fixed; left: 0; top: 0; bottom: 0; width: 180px;
   background: #100e16; border-right: 1px solid #2c2838;
@@ -261,3 +262,15 @@ body.dev { padding-left: 190px; }
 }
 #thermo.ready .cool-hint { display: inline-block; animation: nudge 1s ease-in-out infinite; }
 @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
+
+/* ---------- Kopfzeile: Entwicklermodus, Sprache ---------- */
+#top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#btn-dev { font-size: 12px; padding: 3px 8px; color: var(--muted); }
+body.dev-on #btn-dev { color: var(--accent); border-color: var(--accent); }
+body.no-dev #btn-dev { display: none; }
+#menu { display: flex; align-items: center; gap: 6px; }
+.lang-btn { padding: 3px; line-height: 0; opacity: .55; }
+.lang-btn svg { width: 30px; height: 18px; display: block; border-radius: 2px; }
+.lang-btn.active { opacity: 1; border-color: var(--accent); }
+#scene-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#menu button, #btn-dev { white-space: nowrap; }

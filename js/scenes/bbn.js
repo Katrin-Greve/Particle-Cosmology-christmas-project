@@ -17,15 +17,18 @@
   function flaschenhals(g) {
     return g.overlay((root, finish) => {
       root.innerHTML = `
-        <h2>The deuterium bottleneck</h2>
-        <p>Neutron and proton can fuse into deuterium – the first step towards helium. But there are more than a billion photons
+        <h2>${GAME.t('The deuterium bottleneck', 'Der Deuterium-Flaschenhals')}</h2>
+        <p>${GAME.t(`Neutron and proton can fuse into deuterium – the first step towards helium. But there are more than a billion photons
            per baryon, and enough of them have more than the 2.2 MeV binding energy to smash every deuteron apart.
-           Meanwhile, the neutrons are decaying. Find the <b>first moment</b> when deuterium survives, and let it form.</p>
+           Meanwhile, the neutrons are decaying. Find the <b>first moment</b> when deuterium survives, and let it form.`,
+           `Neutron und Proton können zu Deuterium verschmelzen – dem ersten Schritt zu Helium. Aber auf jedes Baryon kommen mehr als
+           eine Milliarde Photonen, und genug davon haben mehr als die 2,2 MeV Bindungsenergie, um jedes Deuteron zu zerschlagen.
+           Gleichzeitig zerfallen die Neutronen. Finde den <b>ersten Moment</b>, in dem Deuterium überlebt, und lass es entstehen.`)}</p>
         <div class="overlay-row"><span>1 s</span><input id="t" type="range" min="0" max="3.1" step="0.01" value="1"><span>20 min</span></div>
         <div class="overlay-row"><span class="val" id="tval"></span><span class="val" id="Tval"></span></div>
         <div class="overlay-row"><span class="val" id="np"></span><span class="val" id="dval"></span></div>
         <p id="msg" style="min-height:2.9em"></p>
-        <button class="overlay-ok" id="ok">Let deuterium form</button>`;
+        <button class="overlay-ok" id="ok">${GAME.t('Let deuterium form', 'Deuterium entstehen lassen')}</button>`;
       const $ = (id) => root.querySelector('#' + id);
       const werte = () => {
         const t = Math.pow(10, +$('t').value);
@@ -35,22 +38,24 @@
       };
       function update() {
         const w = werte();
-        $('tval').textContent = `t ≈ ${w.t < 100 ? w.t.toFixed(1) : w.t.toFixed(0)} s`;
-        $('Tval').textContent = `T ≈ ${w.T < 1000 ? w.T.toFixed(0) + ' keV' : (w.T / 1000).toFixed(2) + ' MeV'}`;
-        $('np').textContent = `n/p ≈ 1/${(1 / w.np).toFixed(1)}`;
-        $('dval').textContent = w.T > 80 ? 'deuterium: destroyed by photons' : 'deuterium: survives';
+        $('tval').textContent = `t ≈ ${num(w.t < 100 ? w.t.toFixed(1) : w.t.toFixed(0))} s`;
+        $('Tval').textContent = `T ≈ ${w.T < 1000 ? w.T.toFixed(0) + ' keV' : num((w.T / 1000).toFixed(2)) + ' MeV'}`;
+        $('np').textContent = `n/p ≈ 1/${num((1 / w.np).toFixed(1))}`;
+        $('dval').textContent = GAME.tr(w.T > 80 ? 'deuterium: destroyed by photons' : 'deuterium: survives');
       }
       $('t').addEventListener('input', () => { $('msg').textContent = ''; update(); });
       $('ok').addEventListener('click', () => {
         const w = werte();
         if (w.T > 80) {
-          $('msg').textContent = 'A flash – the deuteron is blasted apart again. Still too many energetic photons. Wait a little longer.';
+          $('msg').textContent = GAME.tr('A flash – the deuteron is blasted apart again. Still too many energetic photons. Wait a little longer.');
         } else if (w.T < 65) {
-          $('msg').textContent = 'Deuterium could have survived earlier – and nature does not wait. Fusion starts as soon as the bottleneck opens. Go back a little.';
+          $('msg').textContent = GAME.tr('Deuterium could have survived earlier – and nature does not wait. Fusion starts as soon as the bottleneck opens. Go back a little.');
         } else {
           root.querySelector('#ok').disabled = true;
-          $('msg').innerHTML = `The bottleneck opens. Soon almost every remaining neutron ends up in helium-4.<br>
-            Helium mass fraction Y ≈ 2(n/p)/(1 + n/p) ≈ <b>${w.Y.toFixed(2)}</b> with n/p ≈ 1/${(1 / w.np).toFixed(1)} – about a quarter of all ordinary matter.`;
+          $('msg').innerHTML = GAME.t(`The bottleneck opens. Soon almost every remaining neutron ends up in helium-4.<br>
+            Helium mass fraction Y ≈ 2(n/p)/(1 + n/p) ≈ <b>${w.Y.toFixed(2)}</b> with n/p ≈ 1/${(1 / w.np).toFixed(1)} – about a quarter of all ordinary matter.`,
+            `Der Flaschenhals öffnet sich. Bald landet fast jedes verbliebene Neutron in Helium-4.<br>
+            Helium-Massenanteil Y ≈ 2(n/p)/(1 + n/p) ≈ <b>${num(w.Y.toFixed(2))}</b> mit n/p ≈ 1/${num((1 / w.np).toFixed(1))} – etwa ein Viertel aller gewöhnlichen Materie.`);
           setTimeout(() => finish(true), 2600);
         }
       });

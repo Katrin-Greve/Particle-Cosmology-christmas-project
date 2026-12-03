@@ -126,12 +126,13 @@
     return g.overlay((root) => {
       root.innerHTML = `
         <div style="margin:auto;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center">
-          <div style="color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:13px">The end</div>
-          <h2 style="font-size:30px">${titel}</h2>
-          <p>Lin's choices on her journey:</p>
+          <div style="color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:13px">${GAME.t('The end', 'Ende')}</div>
+          <h2 style="font-size:30px">${GAME.tr(titel)}</h2>
+          <p>${GAME.t("Lin's choices on her journey:", 'Lins Entscheidungen auf ihrer Reise:')}</p>
           <p style="font-size:24px">✊ ${t.wut} &nbsp;&nbsp; 🧠 ${t.klug} &nbsp;&nbsp; ❤️ ${t.herz}</p>
-          <p style="color:var(--muted);max-width:520px">Lin and the Beginning of Everything – a Particle Cosmology bonus project, WS 2026/27, Münster.</p>
-          <button id="again">Play again</button>
+          <p style="color:var(--muted);max-width:520px">${GAME.t('Lin and the Beginning of Everything – a Particle Cosmology bonus project, WS 2026/27, Münster.',
+            'Lin und der Anfang von allem – ein Bonusprojekt zur Vorlesung Particle Cosmology, WiSe 2026/27, Münster.')}</p>
+          <button id="again">${GAME.t('Play again', 'Nochmal spielen')}</button>
         </div>`;
       root.querySelector('#again').addEventListener('click', () => GAME.restart());
     });

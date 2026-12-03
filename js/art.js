@@ -113,11 +113,11 @@
           <g fill="#f4f4ee" font-family="Comic Sans MS, Segoe Print, cursive">
             <text x="318" y="75" font-size="18">V(φ)</text>
             <text x="540" y="222" font-size="18">φ</text>
-            <text x="306" y="182" font-size="14">us</text>
+            <text x="306" y="182" font-size="14">${GAME.tr('us')}</text>
             <text x="575" y="80" font-size="20">λ(φ) &lt; 0 ?!</text>
-            <text x="575" y="115" font-size="18">metastable</text>
+            <text x="575" y="115" font-size="18">${GAME.tr('metastable')}</text>
             <text x="575" y="155" font-size="20">P ~ 10^(−330)</text>
-            <text x="575" y="190" font-size="15">→ (almost) never happens</text>
+            <text x="575" y="190" font-size="15">${GAME.tr('→ (almost) never happens')}</text>
           </g>
           <circle cx="322" cy="192" r="5" fill="#f2a541"/>`;
     // Uhr
@@ -194,7 +194,7 @@
         <circle cx="${x}" cy="${y}" r="34" fill="#f2a541" opacity=".25"/>
         <circle cx="${x}" cy="${y}" r="20" fill="#f2a541" opacity=".7"/>
         <text x="${x}" y="${y + 56}" fill="#c9c1e8" font-size="14" text-anchor="middle" font-family="sans-serif">${label}</text>`;
-      s += region(90, 90, 'Region A') + region(860, 470, 'Region B');
+      s += region(90, 90, GAME.tr('Region A')) + region(860, 470, GAME.tr('Region B'));
     }
     // Potential mit Plateau und Kugel (Inflaton)
     const line = heiss ? '#3a1010' : '#f4f4ee';
@@ -204,7 +204,7 @@
     } else {
       s += `<circle cx="620" cy="132" r="18" fill="#f2a541" stroke="#fff" stroke-width="3"/>
             <circle cx="614" cy="128" r="2" fill="#222"/><circle cx="626" cy="128" r="2" fill="#222"/>
-            <text x="590" y="190" fill="#c9c1e8" font-size="16" font-family="sans-serif">V(φ) – a very flat plateau</text>`;
+            <text x="590" y="190" fill="#c9c1e8" font-size="16" font-family="sans-serif">${GAME.tr('V(φ) – a very flat plateau')}</text>`;
     }
     // Lin
     s += lin(220, 300, heiss ? { arms: 'down', color: '#2a1010', face: '#fff3c4' }
@@ -226,7 +226,7 @@
     }
     // Sphaleron: periodisches Potential mit Hügeln, Figur auf einem Kamm
     s += `<path d="M30 220 q30 -80 60 0 q30 -80 60 0 q30 -80 60 0 q30 -80 60 0" stroke="#f3efe6" stroke-width="3" fill="none"/>
-          <text x="40" y="250" fill="#f3efe6" font-size="13" font-family="sans-serif" opacity=".8">vacua of the weak force</text>
+          <text x="40" y="250" fill="#f3efe6" font-size="13" font-family="sans-serif" opacity=".8">${GAME.tr('vacua of the weak force')}</text>
           <circle cx="150" cy="172" r="15" fill="#8fd18a" stroke="#fff" stroke-width="2"/>
           <circle cx="145" cy="168" r="2" fill="#222"/><circle cx="155" cy="168" r="2" fill="#222"/>
           <text x="133" y="140" fill="#cfeecb" font-size="13" font-family="sans-serif">B+L</text>`;
@@ -240,13 +240,13 @@
               <line x1="0" y1="0" x2="-30" y2="90" stroke="#e8d9b8" stroke-width="2"/><line x1="0" y1="0" x2="30" y2="90" stroke="#e8d9b8" stroke-width="2"/>
               <path d="M-45 90 h90 q-10 26 -45 26 q-35 0 -45 -26z" fill="#e8d9b8"/>
               <circle cx="-14" cy="82" r="8" fill="#f2a541"/><circle cx="2" cy="80" r="8" fill="#f2a541"/><circle cx="17" cy="83" r="8" fill="#f2a541"/>
-              <text x="0" y="140" fill="#f3efe6" font-size="14" text-anchor="middle" font-family="sans-serif">matter</text>
+              <text x="0" y="140" fill="#f3efe6" font-size="14" text-anchor="middle" font-family="sans-serif">${GAME.tr('matter')}</text>
             </g>
             <g transform="translate(630 210) rotate(${-tilt})">
               <line x1="0" y1="0" x2="-30" y2="90" stroke="#e8d9b8" stroke-width="2"/><line x1="0" y1="0" x2="30" y2="90" stroke="#e8d9b8" stroke-width="2"/>
               <path d="M-45 90 h90 q-10 26 -45 26 q-35 0 -45 -26z" fill="#e8d9b8"/>
               <circle cx="-14" cy="82" r="8" fill="#6fc3df"/><circle cx="2" cy="80" r="8" fill="#6fc3df"/><circle cx="17" cy="83" r="8" fill="#6fc3df"/>
-              <text x="0" y="140" fill="#f3efe6" font-size="14" text-anchor="middle" font-family="sans-serif">antimatter</text>
+              <text x="0" y="140" fill="#f3efe6" font-size="14" text-anchor="middle" font-family="sans-serif">${GAME.tr('antimatter')}</text>
             </g>
           </g>`;
     // CP-Spiegel
@@ -254,7 +254,7 @@
           <rect x="782" y="102" width="116" height="206" fill="#9fb6d6" opacity=".55"/>
           <path d="M800 130 l30 -20 M820 170 l40 -26" stroke="#fff" stroke-width="3" opacity=".6"/>
           <circle cx="868" cy="268" r="6" fill="#5a5a5a" opacity=".55"/>
-          <text x="840" y="342" fill="#f3efe6" font-size="13" text-anchor="middle" font-family="sans-serif">CP mirror</text>`;
+          <text x="840" y="342" fill="#f3efe6" font-size="13" text-anchor="middle" font-family="sans-serif">${GAME.tr('CP mirror')}</text>`;
     // Higgs
     s += `<circle cx="840" cy="440" r="26" fill="#e7c35a" stroke="#fff" stroke-width="3"/>
           <text x="840" y="449" fill="#3a2a00" font-size="24" font-weight="700" text-anchor="middle" font-family="serif">H</text>`;

@@ -15,23 +15,25 @@
   function entkoppeln(g) {
     return g.overlay((root, finish) => {
       root.innerHTML = `
-        <h2>Let go</h2>
-        <p>Apart from gravity, neutrinos only feel the weak force. Their interaction rate falls like Γ ∝ T⁵, the expansion rate only like H ∝ T².
-           Cool the universe until the neutrinos can no longer keep up – where Γ = H – and press “Decouple”.</p>
+        <h2>${GAME.t('Let go', 'Loslassen')}</h2>
+        <p>${GAME.t(`Apart from gravity, neutrinos only feel the weak force. Their interaction rate falls like Γ ∝ T⁵, the expansion rate only like H ∝ T².
+           Cool the universe until the neutrinos can no longer keep up – where Γ = H – and press “Decouple”.`,
+           `Abgesehen von der Gravitation spüren Neutrinos nur die schwache Kraft. Ihre Wechselwirkungsrate fällt wie Γ ∝ T⁵, die Expansionsrate nur wie H ∝ T².
+           Kühle das Universum ab, bis die Neutrinos nicht mehr mithalten können – dort, wo Γ = H – und drücke „Entkoppeln“.`)}</p>
         <svg viewBox="0 0 800 230" id="plot">
           <line x1="60" y1="200" x2="780" y2="200" stroke="#a49db3"/><line x1="60" y1="10" x2="60" y2="200" stroke="#a49db3"/>
-          <text x="420" y="225" fill="#a49db3" font-size="13" text-anchor="middle">temperature T (log scale, hotter ←)</text>
-          <text x="20" y="105" fill="#a49db3" font-size="13" transform="rotate(-90 20 105)" text-anchor="middle">rate (log)</text>
+          <text x="420" y="225" fill="#a49db3" font-size="13" text-anchor="middle">${GAME.t('temperature T (log scale, hotter ←)', 'Temperatur T (logarithmisch, heißer ←)')}</text>
+          <text x="20" y="105" fill="#a49db3" font-size="13" transform="rotate(-90 20 105)" text-anchor="middle">${GAME.t('rate (log)', 'Rate (log.)')}</text>
           <path id="gam" stroke="#f2a541" stroke-width="3" fill="none"/>
           <path id="hub" stroke="#6fc3df" stroke-width="3" fill="none"/>
-          <text x="90" y="30" fill="#f2a541" font-size="14">Γ ∝ T⁵ (neutrino interactions)</text>
-          <text x="90" y="50" fill="#6fc3df" font-size="14">H ∝ T² (expansion)</text>
+          <text x="90" y="30" fill="#f2a541" font-size="14">${GAME.t('Γ ∝ T⁵ (neutrino interactions)', 'Γ ∝ T⁵ (Neutrino-Wechselwirkungen)')}</text>
+          <text x="90" y="50" fill="#6fc3df" font-size="14">${GAME.t('H ∝ T² (expansion)', 'H ∝ T² (Expansion)')}</text>
           <line id="cur" y1="10" y2="200" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>
         </svg>
-        <div class="overlay-row"><span>10 MeV</span><input id="t" type="range" min="-1" max="1" step="0.02" value="-1"><span>0.1 MeV</span></div>
+        <div class="overlay-row"><span>10 MeV</span><input id="t" type="range" min="-1" max="1" step="0.02" value="-1"><span>${num('0.1')} MeV</span></div>
         <div class="overlay-row"><span class="val" id="tval"></span><span class="val" id="rval"></span></div>
         <p id="msg" style="min-height:2.9em"></p>
-        <button class="overlay-ok" id="ok">Decouple</button>`;
+        <button class="overlay-ok" id="ok">${GAME.t('Decouple', 'Entkoppeln')}</button>`;
       const $ = (id) => root.querySelector('#' + id);
       // x-Achse: log10(T/MeV) von +1 (links) bis −1 (rechts)
       const X = (lt) => 60 + (1 - lt) / 2 * 720;
@@ -48,15 +50,15 @@
         const lt = -(+$('t').value); // Schieberegler links = heiß
         const T = Math.pow(10, lt);
         $('cur').setAttribute('x1', X(lt)); $('cur').setAttribute('x2', X(lt));
-        $('tval').textContent = `T ≈ ${T.toFixed(2)} MeV  (t ≈ ${(1 / (T * T)).toFixed(2)} s)`;
-        $('rval').textContent = `Γ / H ≈ ${Math.pow(T, 3).toFixed(2)}`;
+        $('tval').textContent = `T ≈ ${num(T.toFixed(2))} MeV  (t ≈ ${num((1 / (T * T)).toFixed(2))} s)`;
+        $('rval').textContent = `Γ / H ≈ ${num(Math.pow(T, 3).toFixed(2))}`;
       }
       $('t').addEventListener('input', () => { $('msg').textContent = ''; update(); });
       $('ok').addEventListener('click', () => {
         const T = Math.pow(10, -(+$('t').value));
         const r = Math.pow(T, 3);
-        if (r > 1.6) $('msg').textContent = 'Too early: here Γ is still larger than H. The neutrinos still collide often enough to stay in equilibrium.';
-        else if (r < 0.6) $('msg').textContent = 'Too late: they stopped keeping up a while ago. Find the moment where Γ = H.';
+        if (r > 1.6) $('msg').textContent = GAME.tr('Too early: here Γ is still larger than H. The neutrinos still collide often enough to stay in equilibrium.');
+        else if (r < 0.6) $('msg').textContent = GAME.tr('Too late: they stopped keeping up a while ago. Find the moment where Γ = H.');
         else finish(true);
       });
       update();

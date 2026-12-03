@@ -16,22 +16,24 @@
   'use strict';
 
   function leiter(g) {
+    const tr = GAME.tr;
     return g.overlay((root, finish) => {
       root.innerHTML = `
-        <h2>Down the ladder</h2>
-        <p>Help the electron settle into the ground state of hydrogen – without releasing a photon that immediately undoes the work.</p>
+        <h2>${GAME.t('Down the ladder', 'Die Leiter hinunter')}</h2>
+        <p>${GAME.t('Help the electron settle into the ground state of hydrogen – without releasing a photon that immediately undoes the work.',
+          'Hilf dem Elektron in den Grundzustand des Wasserstoffs – ohne ein Photon freizusetzen, das die Arbeit sofort wieder zunichtemacht.')}</p>
         <svg viewBox="0 0 800 200">
           <line x1="80" y1="30" x2="720" y2="30" stroke="#a49db3" stroke-dasharray="5 5"/>
-          <text x="730" y="35" fill="#a49db3" font-size="13">free (ionised)</text>
+          <text x="730" y="35" fill="#a49db3" font-size="13">${GAME.t('free (ionised)', 'frei (ionisiert)')}</text>
           <line x1="80" y1="95" x2="360" y2="95" stroke="#f3efe6" stroke-width="3"/><text x="200" y="85" fill="#f3efe6" font-size="14">2s</text>
           <line x1="440" y1="95" x2="720" y2="95" stroke="#f3efe6" stroke-width="3"/><text x="570" y="85" fill="#f3efe6" font-size="14">2p</text>
-          <line x1="80" y1="175" x2="720" y2="175" stroke="#f2a541" stroke-width="4"/><text x="370" y="195" fill="#f2a541" font-size="14">1s (ground state)</text>
-          <text x="730" y="100" fill="#a49db3" font-size="12">−3.4 eV</text><text x="730" y="180" fill="#a49db3" font-size="12">−13.6 eV</text>
+          <line x1="80" y1="175" x2="720" y2="175" stroke="#f2a541" stroke-width="4"/><text x="370" y="195" fill="#f2a541" font-size="14">${GAME.t('1s (ground state)', '1s (Grundzustand)')}</text>
+          <text x="730" y="100" fill="#a49db3" font-size="12">${num('−3.4')} eV</text><text x="730" y="180" fill="#a49db3" font-size="12">${num('−13.6')} eV</text>
           <circle id="el" cx="400" cy="30" r="9" fill="#e89ab2" stroke="#fff" stroke-width="2"/>
         </svg>
         <div class="overlay-row" id="opts" style="flex-wrap:wrap"></div>
         <p id="msg" style="min-height:3.6em"></p>
-        <button class="overlay-ok" id="ok" disabled>Done</button>`;
+        <button class="overlay-ok" id="ok" disabled>${GAME.t('Done', 'Fertig')}</button>`;
       const $ = (id) => root.querySelector('#' + id);
       const el = $('el');
       const setEl = (x, y) => { el.setAttribute('cx', x); el.setAttribute('cy', y); };
@@ -39,7 +41,8 @@
         $('opts').innerHTML = '';
         opts.forEach(([label, fn]) => {
           const b = document.createElement('button');
-          b.textContent = label;
+          b.textContent = tr(label);
+          b.dataset.raw = label;
           b.addEventListener('click', fn);
           $('opts').appendChild(b);
         });
@@ -48,11 +51,11 @@
         setEl(400, 30);
         show([
           ['Capture directly into 1s', () => {
-            $('msg').textContent = 'The electron drops straight to 1s and emits a photon with more than 13.6 eV – which immediately ionises the next atom. Nothing gained.';
+            $('msg').textContent = tr('The electron drops straight to 1s and emits a photon with more than 13.6 eV – which immediately ionises the next atom. Nothing gained.');
           }],
           ['Capture into n = 2', () => {
             setEl(220, 95);
-            $('msg').textContent = 'Captured into the second level. The photon released here is too weak to ionise ground-state hydrogen. Now the last step.';
+            $('msg').textContent = tr('Captured into the second level. The photon released here is too weak to ionise ground-state hydrogen. Now the last step.');
             zwei();
           }],
         ]);
@@ -61,7 +64,7 @@
         show([
           ['2p → 1s: emit a Lyman-α photon', () => {
             setEl(580, 95);
-            $('msg').textContent = 'The 10.2 eV Lyman-α photon is absorbed by the very next hydrogen atom, which jumps up to 2p. The universe is full of them – the photon is trapped.';
+            $('msg').textContent = tr('The 10.2 eV Lyman-α photon is absorbed by the very next hydrogen atom, which jumps up to 2p. The universe is full of them – the photon is trapped.');
             show([
               ['Wait for the photon to redshift', () => fertig('While the universe expands, the Lyman-α photon is slowly redshifted out of the line. Now nothing can absorb it anymore – it escapes. Slow, but it works.')],
               ['Try the 2s level instead', () => { setEl(220, 95); zwei(); }],
@@ -72,12 +75,12 @@
       }
       function fertig(text) {
         setEl(400, 175);
-        $('msg').textContent = text + ' The electron is in the ground state.';
+        $('msg').textContent = tr(text) + tr(' The electron is in the ground state.');
         show([]);
         $('ok').disabled = false;
       }
       $('ok').addEventListener('click', () => finish(true));
-      $('msg').textContent = 'The electron is still free.';
+      $('msg').textContent = tr('The electron is still free.');
       frei();
     });
   }
