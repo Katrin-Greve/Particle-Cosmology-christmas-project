@@ -168,12 +168,14 @@
   // ---------- Szene: Inflation ----------
   A.inflation = function (g) {
     const heiss = g.flag('reheating');
-    let s = '';
+    const INK = '#4a2a1e';
+    // Gemalter Hintergrund (Gemini 04.12.): heller, sich nach außen dehnender Raum
+    let s = `<image href="img/bg/inflation.jpg" x="0" y="0" width="960" height="540" preserveAspectRatio="xMidYMid slice"/>`;
     if (heiss) {
-      // Nach dem Reheating: heißes Plasma
-      s += `<defs><radialGradient id="plasma" cx="50%" cy="50%" r="75%">
-              <stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f29a3a"/>
-              <stop offset="1" stop-color="#7a1f1f"/></radialGradient></defs>
+      // Nach dem Reheating: heißes Plasma als warmer Schleier über dem Bild
+      s += `<defs><radialGradient id="plasma" cx="50%" cy="55%" r="80%">
+              <stop offset="0" stop-color="#fff3c4" stop-opacity=".35"/><stop offset=".5" stop-color="#f29a3a" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#b8442a" stop-opacity=".75"/></radialGradient></defs>
             <rect width="960" height="540" fill="url(#plasma)"/>`;
       // viele kleine Teilchen
       let seed = 7;
@@ -182,33 +184,22 @@
         s += `<circle cx="${rnd() * 960}" cy="${rnd() * 540}" r="${1.5 + rnd() * 2.5}" fill="#fff" opacity="${0.4 + rnd() * 0.5}"/>`;
       }
     } else {
-      // expandierendes Gitter
-      s += `<g stroke="#3b2f7a" stroke-width="1.5">`;
-      for (let i = -12; i <= 12; i++) {
-        s += `<line x1="480" y1="270" x2="${480 + i * 120}" y2="560"/>`;
-        s += `<line x1="480" y1="270" x2="${480 + i * 120}" y2="-20"/>`;
-      }
-      for (let k = 1; k <= 7; k++) {
-        const d = Math.pow(1.7, k) * 6;
-        s += `<rect x="${480 - d * 1.8}" y="${270 - d}" width="${d * 3.6}" height="${d * 2}" fill="none"/>`;
-      }
-      s += `</g>`;
       // zwei weit entfernte, gleich warme Regionen
       const region = (x, y, label) => `
         <circle cx="${x}" cy="${y}" r="34" fill="#f2a541" opacity=".25"/>
-        <circle cx="${x}" cy="${y}" r="20" fill="#f2a541" opacity=".7"/>
-        <text x="${x}" y="${y + 56}" fill="#c9c1e8" font-size="14" text-anchor="middle" font-family="sans-serif">${label}</text>`;
+        <circle cx="${x}" cy="${y}" r="20" fill="#f2a541" opacity=".8" stroke="${INK}" stroke-width="1.5"/>
+        <text x="${x}" y="${y + 56}" fill="${INK}" font-size="14" text-anchor="middle" font-family="sans-serif">${label}</text>`;
       s += region(90, 90, GAME.tr('Region A')) + region(860, 470, GAME.tr('Region B'));
     }
     // Potential mit Plateau und Kugel (Inflaton)
-    const line = heiss ? '#3a1010' : '#f4f4ee';
+    const line = heiss ? '#3a1010' : '#6a4422';
     s += `<path d="M560 150 h220 q60 0 90 120 q20 70 60 70" stroke="${line}" stroke-width="4" fill="none"/>`;
     if (heiss) {
       s += `<circle cx="918" cy="322" r="14" fill="#f2a541" stroke="#3a1010" stroke-width="3" opacity=".5"/>`;
     } else {
-      s += `<circle cx="620" cy="132" r="18" fill="#f2a541" stroke="#fff" stroke-width="3"/>
+      s += `<circle cx="620" cy="132" r="18" fill="#f2a541" stroke="#6a4422" stroke-width="3"/>
             <circle cx="614" cy="128" r="2" fill="#222"/><circle cx="626" cy="128" r="2" fill="#222"/>
-            <text x="590" y="190" fill="#c9c1e8" font-size="16" font-family="sans-serif">${GAME.tr('V(φ) – a very flat plateau')}</text>`;
+            <text x="590" y="190" fill="#4a2a1e" font-size="16" font-family="sans-serif">${GAME.tr('V(φ) – a very flat plateau')}</text>`;
     }
     // Lin
     s += lin(220, 300);
@@ -218,38 +209,33 @@
   // ---------- Szene: Baryogenese ----------
   A.baryogenese = function (g) {
     const f = (n) => g.flag(n);
-    let s = `<defs><radialGradient id="plasma2" cx="50%" cy="55%" r="80%">
-               <stop offset="0" stop-color="#b8542a"/><stop offset=".6" stop-color="#6e2420"/>
-               <stop offset="1" stop-color="#2a0c10"/></radialGradient></defs>
-             <rect width="960" height="540" fill="url(#plasma2)"/>`;
+    const INK = '#4a2a1e';
+    // Gemalter Hintergrund (Gemini 04.12.): warme, dunstige Plasma-Landschaft
+    let s = `<image href="img/bg/baryogenese.jpg" x="0" y="0" width="960" height="540" preserveAspectRatio="xMidYMid slice"/>`;
     let seed = 11;
     const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-    for (let i = 0; i < 90; i++) {
-      s += `<circle cx="${rnd() * 960}" cy="${rnd() * 540}" r="${1 + rnd() * 2}" fill="#ffd9b0" opacity="${0.25 + rnd() * 0.4}"/>`;
-    }
-    // Sphaleron: periodisches Potential mit Hügeln, Figur auf einem Kamm
-    s += `<path d="M30 220 q30 -80 60 0 q30 -80 60 0 q30 -80 60 0 q30 -80 60 0" stroke="#f3efe6" stroke-width="3" fill="none"/>
-          <text x="40" y="250" fill="#f3efe6" font-size="13" font-family="sans-serif" opacity=".8">${GAME.tr('vacua of the weak force')}</text>
-          <circle cx="150" cy="172" r="15" fill="#8fd18a" stroke="#fff" stroke-width="2"/>
-          <circle cx="145" cy="168" r="2" fill="#222"/><circle cx="155" cy="168" r="2" fill="#222"/>
-          <text x="133" y="140" fill="#cfeecb" font-size="13" font-family="sans-serif">B+L</text>`;
+    // Sphaleron: periodisches Potential (dieselben Hügel wie im EW-Crossover), Figur balanciert auf einem Kamm
+    s += `<image href="img/props/sphaleron-hills.png" x="20" y="160" width="250" height="62" preserveAspectRatio="none"/>
+          <text x="40" y="246" fill="${INK}" font-size="13" font-family="sans-serif" opacity=".85">${GAME.tr('vacua of the weak force')}</text>`;
+    s += sprite('sphaleron-balancing', 20 + 0.4983 * 250, 163, 40);
+    s += `<text x="133" y="112" fill="${INK}" font-size="13" font-family="sans-serif">B+L</text>`;
     // Waage (Materie / Antimaterie)
     const tilt = f('asymmetrie') ? -3 : 0; // übertrieben – echt wären 10^-9
-    s += `<line x1="500" y1="200" x2="500" y2="430" stroke="#e8d9b8" stroke-width="6"/>
-          <path d="M455 440 h90 l-15 -14 h-60z" fill="#e8d9b8"/>
+    s += `<line x1="500" y1="200" x2="500" y2="430" stroke="#8a5a30" stroke-width="6"/>
+          <path d="M455 440 h90 l-15 -14 h-60z" fill="#8a5a30"/>
           <g transform="rotate(${tilt} 500 210)">
-            <line x1="370" y1="210" x2="630" y2="210" stroke="#e8d9b8" stroke-width="6" stroke-linecap="round"/>
+            <line x1="370" y1="210" x2="630" y2="210" stroke="#8a5a30" stroke-width="6" stroke-linecap="round"/>
             <g transform="translate(370 210) rotate(${-tilt})">
-              <line x1="0" y1="0" x2="-30" y2="90" stroke="#e8d9b8" stroke-width="2"/><line x1="0" y1="0" x2="30" y2="90" stroke="#e8d9b8" stroke-width="2"/>
-              <path d="M-45 90 h90 q-10 26 -45 26 q-35 0 -45 -26z" fill="#e8d9b8"/>
+              <line x1="0" y1="0" x2="-30" y2="90" stroke="#8a5a30" stroke-width="2"/><line x1="0" y1="0" x2="30" y2="90" stroke="#8a5a30" stroke-width="2"/>
+              <path d="M-45 90 h90 q-10 26 -45 26 q-35 0 -45 -26z" fill="#8a5a30"/>
               <circle cx="-14" cy="82" r="8" fill="#f2a541"/><circle cx="2" cy="80" r="8" fill="#f2a541"/><circle cx="17" cy="83" r="8" fill="#f2a541"/>
-              <text x="0" y="140" fill="#f3efe6" font-size="14" text-anchor="middle" font-family="sans-serif">${GAME.tr('matter')}</text>
+              <text x="0" y="140" fill="#4a2a1e" font-size="14" text-anchor="middle" font-family="sans-serif">${GAME.tr('matter')}</text>
             </g>
             <g transform="translate(630 210) rotate(${-tilt})">
-              <line x1="0" y1="0" x2="-30" y2="90" stroke="#e8d9b8" stroke-width="2"/><line x1="0" y1="0" x2="30" y2="90" stroke="#e8d9b8" stroke-width="2"/>
-              <path d="M-45 90 h90 q-10 26 -45 26 q-35 0 -45 -26z" fill="#e8d9b8"/>
+              <line x1="0" y1="0" x2="-30" y2="90" stroke="#8a5a30" stroke-width="2"/><line x1="0" y1="0" x2="30" y2="90" stroke="#8a5a30" stroke-width="2"/>
+              <path d="M-45 90 h90 q-10 26 -45 26 q-35 0 -45 -26z" fill="#8a5a30"/>
               <circle cx="-14" cy="82" r="8" fill="#6fc3df"/><circle cx="2" cy="80" r="8" fill="#6fc3df"/><circle cx="17" cy="83" r="8" fill="#6fc3df"/>
-              <text x="0" y="140" fill="#f3efe6" font-size="14" text-anchor="middle" font-family="sans-serif">${GAME.tr('antimatter')}</text>
+              <text x="0" y="140" fill="#4a2a1e" font-size="14" text-anchor="middle" font-family="sans-serif">${GAME.tr('antimatter')}</text>
             </g>
           </g>`;
     // CP-Spiegel
@@ -257,7 +243,7 @@
           <rect x="782" y="102" width="116" height="206" fill="#9fb6d6" opacity=".55"/>
           <path d="M800 130 l30 -20 M820 170 l40 -26" stroke="#fff" stroke-width="3" opacity=".6"/>
           <circle cx="868" cy="268" r="6" fill="#5a5a5a" opacity=".55"/>
-          <text x="840" y="342" fill="#f3efe6" font-size="13" text-anchor="middle" font-family="sans-serif">${GAME.tr('CP mirror')}</text>`;
+          <text x="840" y="342" fill="#4a2a1e" font-size="13" text-anchor="middle" font-family="sans-serif">${GAME.tr('CP mirror')}</text>`;
     // Higgs
     s += `<circle cx="840" cy="440" r="26" fill="#e7c35a" stroke="#fff" stroke-width="3"/>
           <text x="840" y="449" fill="#3a2a00" font-size="24" font-weight="700" text-anchor="middle" font-family="serif">H</text>`;

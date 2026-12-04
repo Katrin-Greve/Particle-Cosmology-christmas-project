@@ -23,10 +23,16 @@
     }
     return s;
   }
+  // Gemalter Raumhintergrund (img/bg/<name>.jpg, Gemini 04.12.)
+  const bgImg = (name) =>
+    `<image href="img/bg/${name}.jpg" x="0" y="0" width="960" height="540" preserveAspectRatio="xMidYMid slice"/>`;
+  A.bgImg = bgImg;
+  const INK = '#4a2a1e'; // dunkle Linien/Schrift auf den hellen Bildern
+
   // Teilchen als Kreis mit Beschriftung; o.face = Gesicht, o.dashed = „masselos“
   function tok(x, y, r, label, fill, o = {}) {
     const ink = o.ink || '#1a1a1a';
-    let s = `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${o.stroke || '#fff'}" stroke-width="${o.sw || 2.5}"
+    let s = `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${o.stroke || INK}" stroke-width="${o.sw || 2.5}"
               ${o.dashed ? 'stroke-dasharray="5 4" fill-opacity=".35"' : ''} ${o.opacity ? `opacity="${o.opacity}"` : ''}/>`;
     if (o.face) {
       s += `<circle cx="${x - r * 0.3}" cy="${y - r * 0.15}" r="${Math.max(1.5, r * 0.09)}" fill="${ink}"/>
@@ -37,13 +43,13 @@
     if (label) {
       const fy = o.face ? y + r + 18 : y + r * 0.35;
       const fs = o.face ? 16 : Math.max(12, r * 0.95);
-      const col = o.face ? (o.labelColor || '#f3efe6') : ink;
+      const col = o.face ? (o.labelColor || INK) : ink;
       s += `<text x="${x}" y="${fy}" fill="${col}" font-size="${fs}" font-weight="700" text-anchor="middle" font-family="serif">${label}</text>`;
     }
     return s;
   }
   A.tok = tok;
-  const label = (x, y, t, col = '#f3efe6') =>
+  const label = (x, y, t, col = INK) =>
     `<text x="${x}" y="${y}" fill="${col}" font-size="16" font-weight="700" text-anchor="middle" font-family="serif">${t}</text>`;
 
   // ---------- Sphaleron-Landschaft (Raum 3) ----------
@@ -145,14 +151,14 @@
   // ---------- Raum 4: WIMP-Freeze-out ----------
   A.wimp = function (g) {
     const fo = g.flag('wimpGeloest');
-    let s = plasma('pl4', '#b5562c', '#6b2421', '#220a10', 41, 70, '#ffd8b0');
+    let s = bgImg('wimp');
     const r = rng(7);
     // Paare, die sich vernichten (vor dem Freeze-out viele, danach kaum)
     const n = fo ? 2 : 9;
     for (let i = 0; i < n; i++) {
       const x = 380 + r() * 520, y = 60 + r() * 330;
       s += sprite('wimp-together', x + 11, y + 16, 36, { opacity: 0.85 });
-      s += `<path d="M${x + 4} ${y - 24} l6 -8 l4 6 l6 -9" stroke="#fff3a0" stroke-width="2" fill="none" opacity=".7"/>`;
+      s += `<path d="M${x + 4} ${y - 24} l6 -8 l4 6 l6 -9" stroke="#fff7d0" stroke-width="2.5" fill="none" opacity=".9"/>`;
     }
     // Ein Photon fliegt immer wieder ungehindert durch den einsamen WIMP:
     // Dunkle Materie wechselwirkt nicht elektromagnetisch. (Photon liegt HINTER dem WIMP.)
@@ -164,7 +170,7 @@
                 values="0; 1; 1; 0; 0" keyTimes="0; 0.06; 0.38; 0.45; 1"/>`,
     });
     // der einsame WIMP (durchscheinend)
-    s += sprite('wimp-alone', 520, 372, 92, { opacity: 0.88 }) + label(520, 392, 'χ', '#e8e2f6');
+    s += sprite('wimp-alone', 520, 372, 92, { opacity: 0.88 }) + label(520, 392, 'χ');
     if (fo) {
       for (let i = 0; i < 6; i++) s += sprite('wimp-quiet', 120 + r() * 760, 52 + r() * 140, 22, { opacity: 0.6 });
     }
@@ -175,7 +181,7 @@
   // ---------- Raum 5: QCD-Crossover ----------
   A.qcd = function (g) {
     const fertig = g.flag('qcdGeloest');
-    let s = plasma('pl5', '#a8452d', '#5a1e24', '#1a0812', 51, 60, '#ffd0c0');
+    let s = bgImg('qcd');
     const r = rng(5);
     const col = ['#e5534b', '#4fbf6a', '#4f8fe5'];
     if (!fertig) {
@@ -184,17 +190,17 @@
         const x = 340 + r() * 560, y = 70 + r() * 360;
         const c = col[i % 3];
         s += tok(x, y, 13, i % 2 ? 'u' : 'd', c, { sw: 1.5 });
-        if (i % 2) s += `<path d="M${x} ${y} q20 -25 45 -5 t40 10" stroke="#ffe680" stroke-width="2" fill="none" stroke-dasharray="3 3" opacity=".7"/>`;
+        if (i % 2) s += `<path d="M${x} ${y} q20 -25 45 -5 t40 10" stroke="#8a5a1a" stroke-width="2" fill="none" stroke-dasharray="3 3" opacity=".7"/>`;
       }
     } else {
       // Hadronen: Proton, Neutron, Pion
       const had = (x, y, name, fl) => {
-        let h = `<circle cx="${x}" cy="${y}" r="42" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-width="2"/>`;
+        let h = `<circle cx="${x}" cy="${y}" r="42" fill="#fff" fill-opacity=".25" stroke="${INK}" stroke-width="2"/>`;
         fl.forEach((f, i) => {
           const a = (i / fl.length) * Math.PI * 2 - Math.PI / 2;
           h += tok(x + Math.cos(a) * 18, y + Math.sin(a) * 18, 12, f, col[i % 3], { sw: 1.5 });
         });
-        return h + `<text x="${x}" y="${y + 62}" fill="#f3efe6" font-size="15" text-anchor="middle" font-family="sans-serif">${name}</text>`;
+        return h + `<text x="${x}" y="${y + 62}" fill="${INK}" font-size="15" text-anchor="middle" font-family="sans-serif">${name}</text>`;
       };
       s += had(450, 180, GAME.tr('proton'), ['u', 'u', 'd']) + had(640, 180, GAME.tr('neutron'), ['u', 'd', 'd']) + had(820, 300, GAME.tr('pion'), ['u', 'd̄']);
     }
@@ -206,7 +212,7 @@
   A.neutrinos = function (g) {
     const weg = g.flag('nuEntkoppelt');
     const ann = g.flag('eAnnihiliert');
-    let s = plasma('pl6', '#d48a3a', '#7a3a22', '#26100f', 61, 90, '#fff0c8');
+    let s = bgImg('neutrinos');
     const r = rng(9);
     // Elektronen/Positronen (verschwinden nach der Annihilation)
     if (!ann) {
@@ -218,8 +224,8 @@
     const nx = weg ? 860 : 560;
     for (let i = 0; i < 3; i++) {
       const y = 150 + i * 90;
-      s += `<path d="M${nx - 120} ${y} h100" stroke="#cfe8ff" stroke-width="3" opacity="${weg ? 0.25 : 0.5}" stroke-dasharray="${weg ? '4 6' : ''}"/>`;
-      s += tok(nx, y, 18, ['νₑ', 'νμ', 'ντ'][i], '#cfe8ff', { face: 'neutral', opacity: weg ? 0.45 : 1, labelColor: '#e6f4ff' });
+      s += `<path d="M${nx - 120} ${y} h100" stroke="#f4f8ff" stroke-width="3" opacity="${weg ? 0.45 : 0.8}" stroke-dasharray="${weg ? '4 6' : ''}"/>`;
+      s += tok(nx, y, 18, ['νₑ', 'νμ', 'ντ'][i], '#e6f2ff', { face: 'neutral', opacity: weg ? 0.5 : 1 });
     }
     s += lin(220, 300);
     return svg(s, '#26100f');
@@ -228,7 +234,7 @@
   // ---------- Raum 7: BBN ----------
   A.bbn = function (g) {
     const fertig = g.flag('bbnGeloest');
-    let s = plasma('pl7', '#e0a54a', '#8c4b26', '#2b1410', 71, 120, '#fff8dc');
+    let s = bgImg('bbn');
     const r = rng(3);
     for (let i = 0; i < 10; i++) s += tok(360 + r() * 540, 70 + r() * 330, 12, 'p', '#f2a541', { sw: 1.5 });
     if (!fertig) {
@@ -249,13 +255,15 @@
     const klar = g.flag('rekGeloest');
     let s = '';
     if (!klar) {
-      s += plasma('pl8', '#f0a15c', '#b4563a', '#4a1c1c', 81, 60, '#fff2d8');
-      s += `<rect width="960" height="540" fill="#ffd9b0" opacity=".25"/>`; // undurchsichtiger Nebel
+      // vor der Rekombination: heißes, undurchsichtiges Plasma als warmer Nebel über dem Bild
+      s += bgImg('rekombination');
+      s += `<rect width="960" height="540" fill="#f0b386" opacity=".72"/>`;
+      const rf = rng(81);
+      for (let i = 0; i < 60; i++) s += `<circle cx="${rf() * 960}" cy="${rf() * 540}" r="${1 + rf() * 2}" fill="#fff4e4" opacity="${0.3 + rf() * 0.4}"/>`;
       s += tok(520, 260, 14, 'p', '#f2a541') + tok(640, 200, 9, 'e⁻', '#e89ab2', { sw: 1.5 });
       s += sprite('photon-hesitant', 760, 0, 54, { cy: 330 });
     } else {
-      s += `<defs><radialGradient id="pl8b" cx="50%" cy="50%" r="80%"><stop offset="0" stop-color="#3a1f2a"/>
-              <stop offset="1" stop-color="#0d0a18"/></radialGradient></defs><rect width="960" height="540" fill="url(#pl8b)"/>`;
+      s += bgImg('rekombination');
       const r = rng(2);
       for (let i = 0; i < 12; i++) {
         const x = 380 + r() * 520, y = 60 + r() * 380;
@@ -269,8 +277,7 @@
 
   // ---------- Raum 9: Letzte Streuung ----------
   A.cmb = function (g) {
-    let s = `<defs><radialGradient id="pl9" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#2a1830"/>
-               <stop offset="1" stop-color="#07060f"/></radialGradient></defs><rect width="960" height="540" fill="url(#pl9)"/>`;
+    let s = bgImg('cmb');
     // Ellipse: die „Oberfläche der letzten Streuung“ als CMB-Karte
     const r = rng(17);
     s += `<ellipse cx="600" cy="250" rx="250" ry="130" fill="#7a2f2a" stroke="#f3efe6" stroke-width="2" opacity=".85"/>`;

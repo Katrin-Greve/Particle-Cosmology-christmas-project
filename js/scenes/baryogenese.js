@@ -207,7 +207,7 @@
         },
       },
       {
-        name: 'Sphaleron', x: 125, y: 140, w: 55, h: 55, round: true,
+        name: 'Sphaleron', x: 120, y: 118, w: 50, h: 50, round: true,
         look: 'A small creature balancing on a ridge between two valleys.',
         async onClick(g) {
           if (g.flag('umgewandelt')) return g.say('Sphaleron', 'I keep hopping. As long as it is hot enough.');
