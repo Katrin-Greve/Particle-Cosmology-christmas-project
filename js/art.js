@@ -65,6 +65,7 @@
     'wimp-alone': 1.103, 'wimp-quiet': 1.620, 'wimp-together': 1.961,
     'higgs-restless': 0.963, 'higgs-settled': 1.004, 'z-light': 1.1, 'z-heavy': 1.012,
     'w-plus': 1.299, 'w-minus': 1.297,
+    'electron': 1.214, 'positron': 1.241, 'tau': 1.234, 'bottom': 1.149,
     'ben-front': 0.336, 'ben-three-quarter': 0.315,
     'lecturer-front': 0.29, 'lecturer-pointing': 0.416,
     'sphaleron-balancing': 0.713, 'sphaleron-hopping': 1.356, 'sphaleron-stuck': 1.314, 'sphaleron-farewell': 1.147,

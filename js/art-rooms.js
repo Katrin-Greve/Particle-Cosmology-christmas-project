@@ -153,6 +153,14 @@
         s += sprite('photon-rushing', x, 0, 48, { cy: y }) + label(x + 10, y + 42, 'γ', ink);
         return;
       }
+      // b, τ, e: vorher alle gleich klein und durchscheinend, danach Größe grob nach Masse
+      const SPR = { b: ['bottom', 34], 'τ': ['tau', 30], e: ['electron', 18] };
+      if (SPR[l]) {
+        const [name, h] = SPR[l];
+        s += an ? sprite(name, x, y + h / 2, h) + label(x, y + h / 2 + 18, l)
+                : sprite(name, x, y + 2, 26, { opacity: 0.5 }) + label(x, y + 20, l);
+        return;
+      }
       const masselos = !an;
       const rr = masselos ? 16 : r;
       s += tok(x, y, rr, l, c, { dashed: masselos, stroke: ink, sw: 2, ink });
@@ -229,7 +237,7 @@
     const r = rng(9);
     // Elektronen/Positronen (verschwinden nach der Annihilation)
     if (!ann) {
-      for (let i = 0; i < 8; i++) s += tok(380 + r() * 500, 80 + r() * 300, 10, i % 2 ? 'e⁺' : 'e⁻', i % 2 ? '#8fd3ff' : '#e89ab2', { sw: 1.2 });
+      for (let i = 0; i < 8; i++) s += sprite(i % 2 ? 'positron' : 'electron', 380 + r() * 500, 0, 24, { cy: 80 + r() * 300 });
     }
     // Photonen
     for (let i = 0; i < (ann ? 26 : 14); i++) s += tok(340 + r() * 580, 60 + r() * 400, 6, '', '#fff6c9', { sw: 0.8 });
@@ -273,7 +281,7 @@
       s += `<rect width="960" height="540" fill="#f0b386" opacity=".72"/>`;
       const rf = rng(81);
       for (let i = 0; i < 60; i++) s += `<circle cx="${rf() * 960}" cy="${rf() * 540}" r="${1 + rf() * 2}" fill="#fff4e4" opacity="${0.3 + rf() * 0.4}"/>`;
-      s += tok(520, 260, 14, 'p', '#f2a541') + tok(640, 200, 9, 'e⁻', '#e89ab2', { sw: 1.5 });
+      s += tok(520, 260, 14, 'p', '#f2a541') + sprite('electron', 640, 0, 24, { cy: 200 });
       s += sprite('photon-hesitant', 760, 0, 54, { cy: 330 });
     } else {
       s += bgImg('rekombination');
