@@ -68,6 +68,8 @@
     'quark-u-red': 1.531, 'quark-u-green': 1.381, 'quark-u-blue': 1.505,
     'quark-d-red': 1.771, 'quark-d-green': 1.758, 'quark-d-blue': 1.806, 'quark-dbar-antiblue': 1.774,
     'nu-e': 2.253, 'nu-mu': 1.936, 'nu-tau': 2.082, 'nu-e-far': 4.137, 'nu-mu-far': 3.118, 'nu-tau-far': 2.864,
+    'inflaton-resting': 1.444, 'inflaton-rolling': 1.489, 'inflaton-reheating': 0.942,
+    'n-present': 1.092, 'n-decaying': 1.042,
     'proton': 1.025, 'neutron': 0.958, 'deuteron': 1.421, 'helium4': 1.025,
     'electron': 1.214, 'positron': 1.241, 'tau': 1.234, 'bottom': 1.149,
     'ben-front': 0.336, 'ben-three-quarter': 0.315,
@@ -202,11 +204,12 @@
     const line = heiss ? '#3a1010' : '#6a4422';
     s += `<path d="M560 150 h220 q60 0 90 120 q20 70 60 70" stroke="${line}" stroke-width="4" fill="none"/>`;
     if (heiss) {
-      s += `<circle cx="918" cy="322" r="14" fill="#f2a541" stroke="#3a1010" stroke-width="3" opacity=".5"/>`;
+      // Reheating: Das Inflaton zerfällt am Boden des Potentials in viele Teilchen
+      s += sprite('inflaton-reheating', 905, 0, 76, { cy: 312 });
     } else {
-      s += `<circle cx="620" cy="132" r="18" fill="#f2a541" stroke="#6a4422" stroke-width="3"/>
-            <circle cx="614" cy="128" r="2" fill="#222"/><circle cx="626" cy="128" r="2" fill="#222"/>
-            <text x="590" y="190" fill="#4a2a1e" font-size="16" font-family="sans-serif">${GAME.tr('V(φ) – a very flat plateau')}</text>`;
+      // Inflaton ruht auf dem flachen Plateau; wenn es bereit ist, rollt es los
+      s += g.flag('rollBereit') ? sprite('inflaton-rolling', 690, 152, 40) : sprite('inflaton-resting', 620, 152, 36);
+      s += `<text x="590" y="190" fill="#4a2a1e" font-size="16" font-family="sans-serif">${GAME.tr('V(φ) – a very flat plateau')}</text>`;
     }
     // Lin
     s += lin(220, 300);
@@ -252,19 +255,17 @@
           <circle cx="868" cy="268" r="6" fill="#5a5a5a" opacity=".55"/>
           <text x="840" y="342" fill="#4a2a1e" font-size="13" text-anchor="middle" font-family="sans-serif">${GAME.tr('CP mirror')}</text>`;
     // Higgs
-    s += `<circle cx="840" cy="440" r="26" fill="#e7c35a" stroke="#fff" stroke-width="3"/>
-          <text x="840" y="449" fill="#3a2a00" font-size="24" font-weight="700" text-anchor="middle" font-family="serif">H</text>`;
+    // vor dem EW-Crossover: Higgs noch unruhig
+    s += sprite('higgs-restless', 840, 0, 58, { cy: 440 })
+       + `<text x="840" y="486" fill="#4a2a1e" font-size="16" font-weight="700" text-anchor="middle" font-family="serif">H</text>`;
     // schweres Neutrino N
+    // schweres Neutrino N; zerfällt CP-verletzend (etwas mehr Bruchstücke auf einer Seite)
     if (f('nDa') && !f('nZerfallen')) {
-      s += `<circle cx="680" cy="110" r="44" fill="#d9d2ff" opacity=".25"/>
-            <circle cx="680" cy="110" r="30" fill="#b9a8ff" stroke="#fff" stroke-width="3">
-              <animate attributeName="r" values="29;32;29" dur="2.4s" repeatCount="indefinite"/></circle>
-            <text x="680" y="119" fill="#241a55" font-size="24" font-weight="700" text-anchor="middle" font-family="serif">N</text>`;
+      s += sprite('n-present', 680, 0, 74, { cy: 110 })
+         + `<text x="680" y="166" fill="#4a2a1e" font-size="16" font-weight="700" text-anchor="middle" font-family="serif">N</text>`;
     }
     if (f('nZerfallen') && !f('umgewandelt')) {
-      for (let i = 0; i < 8; i++) {
-        s += `<circle cx="${650 + rnd() * 60}" cy="${85 + rnd() * 50}" r="3" fill="#fff" opacity=".8"/>`;
-      }
+      s += sprite('n-decaying', 680, 0, 80, { cy: 110 });
     }
     // Lin
     s += lin(260, 330);

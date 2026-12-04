@@ -190,7 +190,7 @@
 
     hotspots: [
       {
-        name: 'Inflaton', x: 595, y: 108, w: 50, h: 50, round: true,
+        name: 'Inflaton', x: 585, y: 100, w: 140, h: 60,
         visible: (g) => !g.flag('reheating'),
         look: 'A glowing sphere on an almost flat potential.',
         async onClick(g) {
@@ -208,7 +208,7 @@
         },
       },
       {
-        name: 'What is left of the inflaton', x: 890, y: 295, w: 56, h: 56, round: true,
+        name: 'What is left of the inflaton', x: 865, y: 272, w: 80, h: 80, round: true,
         visible: (g) => g.flag('reheating'),
         look: 'Only a faint glow in the minimum.',
         async onClick(g) {
