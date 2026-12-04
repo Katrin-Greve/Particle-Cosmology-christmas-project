@@ -68,6 +68,7 @@
     'quark-u-red': 1.531, 'quark-u-green': 1.381, 'quark-u-blue': 1.505,
     'quark-d-red': 1.771, 'quark-d-green': 1.758, 'quark-d-blue': 1.806, 'quark-dbar-antiblue': 1.774,
     'nu-e': 2.253, 'nu-mu': 1.936, 'nu-tau': 2.082, 'nu-e-far': 4.137, 'nu-mu-far': 3.118, 'nu-tau-far': 2.864,
+    'proton': 1.025, 'neutron': 0.958, 'deuteron': 1.421, 'helium4': 1.025,
     'electron': 1.214, 'positron': 1.241, 'tau': 1.234, 'bottom': 1.149,
     'ben-front': 0.336, 'ben-three-quarter': 0.315,
     'lecturer-front': 0.29, 'lecturer-pointing': 0.416,

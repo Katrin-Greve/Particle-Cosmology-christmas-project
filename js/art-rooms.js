@@ -264,15 +264,17 @@
     const fertig = g.flag('bbnGeloest');
     let s = bgImg('bbn');
     const r = rng(3);
-    for (let i = 0; i < 10; i++) s += tok(360 + r() * 540, 70 + r() * 330, 12, 'p', '#f2a541', { sw: 1.5 });
+    for (let i = 0; i < 10; i++) s += sprite('proton', 360 + r() * 540, 0, 26, { cy: 70 + r() * 330 });
     if (!fertig) {
-      // Neutron mit Uhr
-      s += tok(560, 300, 28, 'n', '#c9c9c9', { face: 'neutral' });
-      s += `<g transform="translate(600 248)"><circle r="16" fill="#fff" stroke="#333" stroke-width="2"/>
-              <line x1="0" y1="0" x2="0" y2="-11" stroke="#333" stroke-width="2"/><line x1="0" y1="0" x2="8" y2="4" stroke="#333" stroke-width="2"/></g>`;
-      s += tok(700, 200, 16, 'D', '#d7b8ff', { sw: 1.5, dashed: true });
+      // Neutron mit Taschenuhr (zerfällt frei nach τn ≈ 878 s)
+      s += sprite('neutron', 575, 0, 70, { cy: 285 }) + label(575, 338, 'n');
+      // Deuteron: zerbrechliches Paar, wird von Photonen immer wieder aufgebrochen (Flaschenhals)
+      s += sprite('deuteron', 710, 0, 38, { cy: 200, opacity: 0.6 }) + label(710, 236, 'D');
     } else {
-      for (let i = 0; i < 4; i++) s += tok(430 + i * 110, 300 + (i % 2) * 40, 22, '⁴He', '#9fe0c4', { sw: 2 });
+      for (let i = 0; i < 4; i++) {
+        const x = 430 + i * 110, y = 300 + (i % 2) * 40;
+        s += sprite('helium4', x, 0, 50, { cy: y }) + label(x, y + 42, '⁴He');
+      }
     }
     s += lin(220, 300);
     return svg(s, '#2b1410');
@@ -288,7 +290,7 @@
       s += `<rect width="960" height="540" fill="#f0b386" opacity=".72"/>`;
       const rf = rng(81);
       for (let i = 0; i < 60; i++) s += `<circle cx="${rf() * 960}" cy="${rf() * 540}" r="${1 + rf() * 2}" fill="#fff4e4" opacity="${0.3 + rf() * 0.4}"/>`;
-      s += tok(520, 260, 14, 'p', '#f2a541') + sprite('electron', 640, 0, 24, { cy: 200 });
+      s += sprite('proton', 520, 0, 30, { cy: 260 }) + sprite('electron', 640, 0, 24, { cy: 200 });
       s += sprite('photon-hesitant', 760, 0, 54, { cy: 330 });
     } else {
       s += bgImg('rekombination');
