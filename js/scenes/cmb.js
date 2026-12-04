@@ -141,7 +141,7 @@
 
   GAME.scenes.ende = {
     devItems: ['thermometer'],
-    title: 'Lecture hall KP 304 · Wednesday, 8:17 a.m.',
+    title: 'Lecture hall KP 304 · Wednesday, 8:32 a.m.',
     epoch: { T: '2.725 K', t: '13.8 billion years', logT: -12.63 },
     // Hörsaal-Grafik, aber Lin ist wach, die Blase ist weg und draußen dämmert es
     background: (g) => GAME.art.hoersaal({
@@ -149,7 +149,7 @@
     }),
 
     async onEnter(g) {
-      await g.say('', 'Wednesday, 8:17 a.m. Lecture hall KP 304.');
+      await g.say('', 'Wednesday, 8:32 a.m. Lecture hall KP 304.');
       await g.say('Lecturer', '… so, reassuringly: nothing will happen within our lifetimes.');
       await g.say('Lin', 'Barely a second has passed. The thermometer in my hand reads 2.725 K.');
       const d = g.dominant();

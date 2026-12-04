@@ -137,10 +137,10 @@
             <text x="575" y="190" font-size="15">${GAME.tr('→ (almost) never happens')}</text>
           </g>
           <circle cx="322" cy="192" r="5" fill="#f2a541"/></g>`;
-    // Uhrzeiger (8:17) auf der gemalten Uhr
+    // Uhrzeiger (8:32) auf der gemalten Uhr
     s += `<g stroke="#4a3a2a" stroke-linecap="round">
-            <line x1="892" y1="118" x2="881" y2="102" stroke-width="4"/>
-            <line x1="892" y1="118" x2="892" y2="86" stroke-width="2.5" transform="rotate(102 892 118)"/>
+            <line x1="892" y1="118" x2="874" y2="123" stroke-width="4"/>
+            <line x1="892" y1="118" x2="892" y2="86" stroke-width="2.5" transform="rotate(192 892 118)"/>
             <circle cx="892" cy="118" r="3" fill="#4a3a2a" stroke="none"/></g>
           <text x="892" y="182" font-size="13" fill="#6a5640" text-anchor="middle" font-family="sans-serif">KP 304</text>`;
     // Dozentin an der Tafel, zeigt auf den Anschrieb

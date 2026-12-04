@@ -219,13 +219,13 @@
   };
 
   GAME.scenes.hoersaal = {
-    title: 'Lecture hall KP 304 · Wednesday, 8:17 a.m.',
+    title: 'Lecture hall KP 304 · Wednesday, 8:32 a.m.',
     epoch: { T: '2.725 K', t: '13.8 billion years', logT: -12.63 }, // 2.725 K ≈ 2.35 × 10^-13 GeV
     background: (g) => GAME.art.hoersaal(g),
 
     async onEnter(g, { first }) {
       if (!first) return;
-      await g.say('', 'Wednesday, 8:17 a.m. Lecture hall KP 304. Outside, it is still dark.');
+      await g.say('', 'Wednesday, 8:32 a.m. Lecture hall KP 304. Outside, it is still dark.');
       await g.say('', 'Lin got three hours of sleep. At four in the morning she sent off her application. One PhD position. Over seventy applications.');
       await g.say('Lecturer', '… which brings us to the real question: is our vacuum stable?');
       await g.say('Lin', 'Focus, Lin. This is the reason you do physics.');
@@ -255,11 +255,11 @@
       },
       {
         name: 'Window', x: 10, y: 0, w: 170, h: 340,
-        look: 'No light over Münster yet. The lecture hall is reflected in the glass.',
+        look: 'Still dark over Münster. At least it isn\'t raining for once.',
       },
       {
         name: 'Clock', x: 847, y: 73, w: 90, h: 90, round: true,
-        look: '8:17 a.m. Almost two hours to go.',
+        look: '8:32 a.m.',
       },
       {
         name: 'Ben', x: 105, y: 360, w: 95, h: 92,
@@ -280,9 +280,9 @@
         look: 'My phone. The screen is lit.',
         async onClick(g) {
           await g.say('', 'An email: “Thank you for your application. Due to the large number of applications (over 70), we ask for your patience.”');
-          await g.say('', 'Below it, a headline: “AI system finds in one night what takes PhD students years.”');
-          await g.say('Lin', 'Over seventy. And a program that never needs to sleep.');
-          await g.say('', 'Lin places the phone face down on the desk.');
+          await g.say('', 'Below it, a push notification: “AI system does in one night what takes PhD students years.”');
+          await g.say('Lin', 'Oof.');
+          await g.say('', 'Lin turns the phone over and places it face down on the bench.');
         },
       },
       {
@@ -304,14 +304,15 @@
           g.redraw();
           g.setThermo('2.725 K', '13.8 billion years', { flash: true, logT: -12.63 });
           await g.say('', 'Lin walks to the front and picks up the thermometer. It is cold.');
+          await g.say('', 'The lecturer nods at her, as if this were completely normal.');
           await g.say('Lin', '2.725 kelvin. The temperature of the cosmic microwave background. And below it: 13.8 billion years.');
-          await g.say('Lin', 'It doesn\'t measure this room. It measures the universe.');
+          await g.say('Lin', 'It doesn\'t measure the temperature in this room. It measures the time and temperature of the universe.');
           await vielleichtBlase(g);
         },
       },
       {
         name: 'Desk', x: 537, y: 330, w: 347, h: 118,
-        look: 'The lecturer\'s desk. Notes, chalk, a laptop.',
+        look: 'The lecturer\'s desk. Notes, chalk, a laptop. And a sticky note: “6 reference letters by Friday!!”',
       },
       {
         name: 'Shimmering bubble', x: 373, y: 383, w: 64, h: 64, round: true,
