@@ -116,8 +116,8 @@
           el.choices.innerHTML = '';
           if (opt && opt.tend) {
             tend(opt.tend);
-            // Lins nächste Zeilen zeigen das passende Porträt
-            linMood = TEND_MOOD[opt.tend];
+            // die nächsten Zeilen zeigen das passende Porträt
+            lastTend = opt.tend;
           }
           resolve(i);
         });
@@ -126,15 +126,26 @@
     });
   }
 
-  // ---------- Lins Dialogporträt ----------
-  // Stimmungen: curious (Standard), tired (Hörsaal, bevor sie wach ist),
-  // nach einer Haltungsentscheidung bis zum Ende des Dialogs: determined / curious / moved.
-  const TEND_MOOD = { wut: 'determined', klug: 'curious', herz: 'moved' };
-  let linMood = null;
-  function portraitMood() {
-    if (linMood) return linMood;
-    if (state.scene === 'hoersaal' && !state.flags.wach) return 'tired';
-    return 'curious';
+  // ---------- Dialogporträts (Lin, Ben) ----------
+  // Lin: curious (Standard), tired (Hörsaal, bevor sie wach ist); nach einer Haltungsentscheidung
+  //      bis zum Ende der Interaktion determined / curious / moved.
+  // Ben: tired (vor dem Kaffee), sonst friendly; nach Lins Haltung: awkward (✊) / friendly (🧠) / warm (❤️).
+  const TEND_MOOD = {
+    Lin: { wut: 'determined', klug: 'curious', herz: 'moved' },
+    Ben: { wut: 'awkward', klug: 'friendly', herz: 'warm' },
+  };
+  let lastTend = null;
+  function portraitFor(speaker) {
+    if (speaker === 'Lin') {
+      if (lastTend) return 'lin-' + TEND_MOOD.Lin[lastTend];
+      if (state.scene === 'hoersaal' && !state.flags.wach) return 'lin-tired';
+      return 'lin-curious';
+    }
+    if (speaker === 'Ben') {
+      if (lastTend) return 'ben-' + TEND_MOOD.Ben[lastTend];
+      return state.flags.kaffee ? 'ben-friendly' : 'ben-tired';
+    }
+    return null;
   }
 
   let lastBox = null;
@@ -145,9 +156,9 @@
     el.speaker.className = !speaker ? 'narrator' : speaker === 'Lin' ? 'lin' : 'other';
     el.text.innerHTML = tr(text);
     if (el.portrait) {
-      const lin = speaker === 'Lin';
-      el.textbox.classList.toggle('with-portrait', lin);
-      if (lin) el.portrait.src = `img/chars/lin-${portraitMood()}.png`;
+      const pic = portraitFor(speaker);
+      el.textbox.classList.toggle('with-portrait', !!pic);
+      if (pic) el.portrait.src = `img/chars/${pic}.png`;
     }
   }
   function relabelTextbox() {
@@ -163,7 +174,7 @@
   }
 
   function hideTextbox() {
-    linMood = null;
+    lastTend = null;
     el.textbox.classList.add('hidden');
     el.choices.innerHTML = '';
   }

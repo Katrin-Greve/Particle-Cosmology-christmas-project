@@ -189,7 +189,7 @@
 
     hotspots: [
       {
-        name: 'Lecturer', x: 430, y: 225, w: 90, h: 170,
+        name: 'Lecturer', x: 405, y: 245, w: 90, h: 200,
         look: 'He explains it as if nothing were more natural than discussing the end of the universe at eight in the morning.',
         async onClick(g) {
           if (!g.flag('wach')) {
@@ -201,23 +201,23 @@
         },
       },
       {
-        name: 'Blackboard', x: 260, y: 40, w: 160, h: 200,
+        name: 'Blackboard', x: 278, y: 95, w: 170, h: 204,
         look: 'A potential with a small dip – labelled “us”. Beyond it, the curve drops steeply.',
       },
       {
-        name: 'Notes on the board', x: 560, y: 50, w: 195, h: 160,
+        name: 'Notes on the board', x: 600, y: 105, w: 209, h: 163,
         look: '“λ(φ) < 0 ?! – metastable – P ~ 10^(−330) → (almost) never happens”',
       },
       {
-        name: 'Window', x: 40, y: 60, w: 160, h: 200,
+        name: 'Window', x: 10, y: 0, w: 170, h: 340,
         look: 'No light over Münster yet. The lecture hall is reflected in the glass.',
       },
       {
-        name: 'Clock', x: 814, y: 44, w: 72, h: 72, round: true,
+        name: 'Clock', x: 847, y: 73, w: 90, h: 90, round: true,
         look: '8:17 a.m. Almost two hours to go.',
       },
       {
-        name: 'Ben', x: 110, y: 365, w: 95, h: 70,
+        name: 'Ben', x: 105, y: 360, w: 95, h: 92,
         look: 'Ben. We started our studies together. Now we\'re applying for the same position.',
         async onClick(g) {
           if (!g.flag('kaffee')) return g.dialogue('ben');
@@ -228,7 +228,7 @@
         },
       },
       {
-        name: 'Phone', x: 255, y: 400, w: 32, h: 26,
+        name: 'Phone', x: 255, y: 456, w: 32, h: 26,
         look: 'My phone. The screen is lit.',
         async onClick(g) {
           await g.say('', 'An email: “Thank you for your application. Due to the large number of applications (over 70), we ask for your patience.”');
@@ -238,7 +238,7 @@
         },
       },
       {
-        name: 'Lin', x: 295, y: 290, w: 75, h: 130,
+        name: 'Lin', x: 295, y: 360, w: 75, h: 92,
         async onClick(g) {
           if (!g.flag('wach')) return g.say('Lin', 'When did I last calculate something just out of curiosity?');
           return g.say('Lin', 'The coffee helps. A little.');
@@ -246,7 +246,7 @@
         look: 'Lin. Exhausted, but still here.',
       },
       {
-        name: 'Thermometer', x: 640, y: 225, w: 90, h: 60,
+        name: 'Thermometer', x: 680, y: 300, w: 70, h: 45,
         visible: (g) => !g.flag('thermometerGenommen'),
         look: 'An old thermometer on the desk. The scale looks strange.',
         async onClick(g) {
@@ -262,11 +262,11 @@
         },
       },
       {
-        name: 'Desk', x: 570, y: 285, w: 190, h: 80,
+        name: 'Desk', x: 537, y: 330, w: 347, h: 118,
         look: 'The lecturer\'s desk. Notes, chalk, a laptop.',
       },
       {
-        name: 'Shimmering bubble', x: 398, y: 348, w: 64, h: 64, round: true,
+        name: 'Shimmering bubble', x: 398, y: 378, w: 64, h: 64, round: true,
         visible: (g) => g.flag('blase') && !g.flag('gesprungen'),
         look: 'A sphere of light. Its wall is sharp as an edge.',
         async onClick(g) {
@@ -277,7 +277,7 @@
           if (c === 1) return g.say('Lin', 'If it were smaller than the critical radius, it would collapse. It doesn\'t.');
           await g.say('Lin', 'Larger than the critical radius. It\'s growing – and it\'s taking me with it.');
           g.flag('gesprungen', true);
-          await g.goto('inflation', { transition: 'bubble', x: 430, y: 380 });
+          await g.goto('inflation', { transition: 'bubble', x: 430, y: 410 });
         },
       },
     ],

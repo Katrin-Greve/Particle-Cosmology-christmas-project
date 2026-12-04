@@ -63,6 +63,7 @@
     'photon-curious': 1.310, 'photon-free': 0.623, 'photon-hesitant': 1.529, 'photon-rushing': 2.675,
     'top-curious': 1.212, 'top-heavy': 2.036, 'top-light': 1.701, 'top-quiet': 1.344,
     'wimp-alone': 1.103, 'wimp-quiet': 1.620, 'wimp-together': 1.961,
+    'ben-front': 0.336, 'ben-three-quarter': 0.315,
     'sphaleron-balancing': 0.713, 'sphaleron-hopping': 1.356, 'sphaleron-stuck': 1.314, 'sphaleron-farewell': 1.147,
   };
   // Bild mit Mittelpunkt unten bei (cx, bottom) und Höhe h.
@@ -79,7 +80,7 @@
   // Stehend: Dreiviertelansicht, Füße bei y + 130; o.flip lässt sie nach links schauen.
   // Sitzend (Hörsaal): Frontansicht, die Sitzreihen davor verdecken den Unterkörper.
   function lin(x, y, o = {}) {
-    if (o.seated) return sprite('lin-front', x, y + 160, 250);
+    if (o.seated) return sprite('lin-front', x, y + 232, 250);
     return sprite('lin-three-quarter', x, y + 132, 222, { flip: o.flip });
   }
 
@@ -98,29 +99,25 @@
   };
 
   // ---------- Szene: Hörsaal KP 304 ----------
+  // Gemalter Hintergrund (img/bg/hoersaal.jpg, Gemini 04.12.): Fenster links, leere Tafel
+  // (x 278–815, y 95–299), Pult (x 537–884, y 330–448), Uhr (Mitte 892,118), Bankreihe vorn ab y ≈ 450.
+  // Tafelanschrieb, Uhrzeiger und Thermometer kommen aus dem Code (übersetzbar bzw. anklickbar).
   A.hoersaal = function (g) {
     const f = (n) => g.flag(n);
-    let s = '';
-    // Wand + Boden
-    s += `<rect x="0" y="0" width="960" height="360" fill="#e9e1cf"/>`;
-    s += `<rect x="0" y="360" width="960" height="180" fill="#b79b74"/>`;
-    // Fenster: früher Morgen im Dezember (noch dunkel)
+    const BG = `<image href="img/bg/hoersaal.jpg" x="0" y="0" width="960" height="540" preserveAspectRatio="xMidYMid slice"`;
+    let s = BG + '/>';
     // Am Ende (Rückkehr) dämmert es draußen
-    const fenster = f('zurueck') ? '#e8b37a' : '#1c2747';
-    s += `<rect x="40" y="60" width="160" height="200" fill="${fenster}" stroke="#555" stroke-width="6"/>
-          <line x1="120" y1="60" x2="120" y2="260" stroke="#555" stroke-width="4"/>
-          <line x1="40" y1="160" x2="200" y2="160" stroke="#555" stroke-width="4"/>
-          <circle cx="80" cy="100" r="2" fill="#fff"/><circle cx="170" cy="85" r="1.5" fill="#fff"/>
-          <circle cx="150" cy="130" r="1.5" fill="#fff"/>
-          <path d="M40 250 q40 -18 80 -6 t80 -4 v20 h-160z" fill="#0d1428"/>`;
-    // Tafel mit Higgs-Potential (metastabil)
-    s += `<rect x="260" y="40" width="500" height="200" fill="#2f4a3a" stroke="#6b4f2d" stroke-width="8"/>
-          <g stroke="#f4f4ee" stroke-width="2.5" fill="none" stroke-linecap="round">
+    if (f('zurueck')) {
+      s += `<rect x="12" y="0" width="164" height="338" fill="#f0b47a" opacity=".55" style="mix-blend-mode:screen"/>`;
+    }
+    // Tafelanschrieb: Higgs-Potential (metastabil) – ursprünglich für eine Tafel bei (260,40) 500×200 gezeichnet
+    s += `<g transform="matrix(1.074 0 0 1.02 -1.2 54.2)">
+          <g stroke="#f4f4ee" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".9">
             <line x1="300" y1="200" x2="560" y2="200"/>
             <line x1="310" y1="210" x2="310" y2="60"/>
             <path d="M310 195 q40 -5 70 -30 q25 -20 45 0 q30 28 50 45 q20 18 60 25"/>
           </g>
-          <g fill="#f4f4ee" font-family="Comic Sans MS, Segoe Print, cursive">
+          <g fill="#f4f4ee" font-family="Comic Sans MS, Segoe Print, cursive" opacity=".92">
             <text x="318" y="75" font-size="18">V(φ)</text>
             <text x="540" y="222" font-size="18">φ</text>
             <text x="306" y="182" font-size="14">${GAME.tr('us')}</text>
@@ -129,43 +126,39 @@
             <text x="575" y="155" font-size="20">P ~ 10^(−330)</text>
             <text x="575" y="190" font-size="15">${GAME.tr('→ (almost) never happens')}</text>
           </g>
-          <circle cx="322" cy="192" r="5" fill="#f2a541"/>`;
-    // Uhr
-    s += `<circle cx="850" cy="80" r="34" fill="#fff" stroke="#333" stroke-width="4"/>
-          <line x1="850" y1="80" x2="858" y2="60" stroke="#333" stroke-width="4" stroke-linecap="round"/>
-          <line x1="850" y1="80" x2="850" y2="54" stroke="#333" stroke-width="2.5" stroke-linecap="round"
-                transform="rotate(102 850 80)"/>
-          <text x="822" y="138" font-size="14" fill="#555" font-family="sans-serif">KP 304</text>`;
-    // Dozent (Strichmännchen) an der Tafel
-    s += stick(470, 250, { arms: 'point', color: '#222' });
-    // Pult mit Thermometer
-    s += `<rect x="580" y="285" width="170" height="80" fill="#8a6a45" stroke="#5a4229" stroke-width="4"/>
-          <rect x="570" y="275" width="190" height="14" fill="#6e5236"/>`;
+          <circle cx="322" cy="192" r="5" fill="#f2a541"/></g>`;
+    // Uhrzeiger (8:17) auf der gemalten Uhr
+    s += `<g stroke="#4a3a2a" stroke-linecap="round">
+            <line x1="892" y1="118" x2="881" y2="102" stroke-width="4"/>
+            <line x1="892" y1="118" x2="892" y2="86" stroke-width="2.5" transform="rotate(102 892 118)"/>
+            <circle cx="892" cy="118" r="3" fill="#4a3a2a" stroke="none"/></g>
+          <text x="892" y="182" font-size="13" fill="#6a5640" text-anchor="middle" font-family="sans-serif">KP 304</text>`;
+    // Dozent (Strichmännchen, Platzhalter bis zum Bild) an der Tafel
+    s += stick(450, 268, { arms: 'point', color: '#3a2a1e' });
+    // Thermometer auf dem Pult
     if (!f('thermometerGenommen')) {
-      s += `<g transform="translate(690 238) rotate(70)">
+      s += `<g transform="translate(735 312) rotate(70)">
               <rect x="0" y="0" width="10" height="44" rx="5" fill="#eee" stroke="#333" stroke-width="2"/>
               <circle cx="5" cy="46" r="8" fill="#6fc3df" stroke="#333" stroke-width="2"/></g>`;
     }
-    // Lin (sitzend, hinter der Sitzreihe)
+    // Ben (sitzt links, schaut zu Lin) und Lin – hinter der Bankreihe
+    s += sprite('ben-three-quarter', 150, 626, 262, { flip: true });
     s += lin(330, 380, { seated: true });
-    // Sitzreihen
-    s += `<rect x="0" y="420" width="960" height="26" fill="#6e5236"/>
-          <rect x="0" y="446" width="960" height="94" fill="#8a6a45"/>`;
-    // Sitznachbar Ben – ebenfalls übermüdet
-    s += stick(150, 392, { seated: true, tired: true, arms: 'desk', color: '#333' });
-    // Kaffeebecher: erst bei Ben, später bei Lin
-    const cup = (x) => `<path d="M${x} 400h22l-2 22h-18z" fill="#f3efe6" stroke="#333" stroke-width="2"/>
-            <path d="M${x + 22} 405q7 0 6 6t-7 5" fill="none" stroke="#333" stroke-width="2"/>`;
+    // Bankreihe vorn noch einmal darüberlegen, damit sie die beiden verdeckt
+    s += `<defs><clipPath id="bank"><rect x="0" y="449" width="960" height="91"/></clipPath></defs>
+          <g clip-path="url(#bank)">${BG}/></g>`;
+    // Kaffeebecher: erst bei Ben, später bei Lin; Handy vor Lin (leuchtet)
+    const cup = (x) => `<path d="M${x} 455h22l-2 22h-18z" fill="#f3efe6" stroke="#333" stroke-width="2"/>
+            <path d="M${x + 22} 460q7 0 6 6t-7 5" fill="none" stroke="#333" stroke-width="2"/>`;
     s += cup(196);
     s += f('kaffee') ? cup(372) : cup(222);
-    // Handy vor Lin (leuchtet)
-    s += `<rect x="262" y="408" width="18" height="12" rx="2" fill="#2b3550" stroke="#111" stroke-width="2"/>
-          <rect x="265" y="410" width="12" height="8" fill="#9fd3ff" opacity=".85"/>`;
+    s += `<rect x="262" y="463" width="18" height="12" rx="2" fill="#2b3550" stroke="#111" stroke-width="2"/>
+          <rect x="265" y="465" width="12" height="8" fill="#9fd3ff" opacity=".85"/>`;
     // Tunnelblase
     if (f('blase') && !f('gesprungen')) {
       s += `<defs><radialGradient id="bub"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#c9f4ff"/>
               <stop offset=".8" stop-color="#5b3fb0" stop-opacity=".85"/><stop offset="1" stop-color="#1a0f3a" stop-opacity=".2"/></radialGradient></defs>
-            <circle cx="430" cy="380" r="26" fill="url(#bub)">
+            <circle cx="430" cy="410" r="26" fill="url(#bub)">
               <animate attributeName="r" values="22;30;22" dur="1.6s" repeatCount="indefinite"/></circle>`;
     }
     return svg(s, '#e9e1cf');
