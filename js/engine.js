@@ -126,13 +126,15 @@
     });
   }
 
-  // ---------- Dialogporträts (Lin, Ben) ----------
+  // ---------- Dialogporträts (Lin, Ben, Dozentin) ----------
   // Lin: curious (Standard), tired (Hörsaal, bevor sie wach ist); nach einer Haltungsentscheidung
   //      bis zum Ende der Interaktion determined / curious / moved.
   // Ben: tired (vor dem Kaffee), sonst friendly; nach Lins Haltung: awkward (✊) / friendly (🧠) / warm (❤️).
+  // Dozentin: explaining; nach Lins Antwort: surprised (✊) / amused (🧠, ❤️).
   const TEND_MOOD = {
     Lin: { wut: 'determined', klug: 'curious', herz: 'moved' },
     Ben: { wut: 'awkward', klug: 'friendly', herz: 'warm' },
+    Lecturer: { wut: 'surprised', klug: 'amused', herz: 'amused' },
   };
   let lastTend = null;
   function portraitFor(speaker) {
@@ -144,6 +146,9 @@
     if (speaker === 'Ben') {
       if (lastTend) return 'ben-' + TEND_MOOD.Ben[lastTend];
       return state.flags.kaffee ? 'ben-friendly' : 'ben-tired';
+    }
+    if (speaker === 'Lecturer') {
+      return 'lecturer-' + (lastTend ? TEND_MOOD.Lecturer[lastTend] : 'explaining');
     }
     return null;
   }

@@ -101,7 +101,7 @@
       titel: 'A question of her own',
       async run(g) {
         await g.say('', 'Lin opens her notebook and writes, fast: “What if N were much lighter? How low could the scale of leptogenesis go?”');
-        await g.say('', 'After the lecture, she shows it to the lecturer. He reads it twice. “That,” he says, “is a thesis topic.”');
+        await g.say('', 'After the lecture, she shows it to the lecturer. She reads it twice. “That,” she says, “is a thesis topic.”');
         await g.say('Lin', 'No program asked that question. I did.');
       },
     },

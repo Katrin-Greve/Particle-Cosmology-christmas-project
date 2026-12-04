@@ -64,6 +64,7 @@
     'top-curious': 1.212, 'top-heavy': 2.036, 'top-light': 1.701, 'top-quiet': 1.344,
     'wimp-alone': 1.103, 'wimp-quiet': 1.620, 'wimp-together': 1.961,
     'ben-front': 0.336, 'ben-three-quarter': 0.315,
+    'lecturer-front': 0.281, 'lecturer-pointing': 0.371,
     'sphaleron-balancing': 0.713, 'sphaleron-hopping': 1.356, 'sphaleron-stuck': 1.314, 'sphaleron-farewell': 1.147,
   };
   // Bild mit Mittelpunkt unten bei (cx, bottom) und Höhe h.
@@ -133,8 +134,8 @@
             <line x1="892" y1="118" x2="892" y2="86" stroke-width="2.5" transform="rotate(102 892 118)"/>
             <circle cx="892" cy="118" r="3" fill="#4a3a2a" stroke="none"/></g>
           <text x="892" y="182" font-size="13" fill="#6a5640" text-anchor="middle" font-family="sans-serif">KP 304</text>`;
-    // Dozent (Strichmännchen, Platzhalter bis zum Bild) an der Tafel
-    s += stick(450, 268, { arms: 'point', color: '#3a2a1e' });
+    // Dozentin an der Tafel, zeigt auf den Anschrieb
+    s += sprite('lecturer-pointing', 480, 442, 232);
     // Thermometer auf dem Pult
     if (!f('thermometerGenommen')) {
       s += `<g transform="translate(735 312) rotate(70)">
@@ -158,7 +159,7 @@
     if (f('blase') && !f('gesprungen')) {
       s += `<defs><radialGradient id="bub"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#c9f4ff"/>
               <stop offset=".8" stop-color="#5b3fb0" stop-opacity=".85"/><stop offset="1" stop-color="#1a0f3a" stop-opacity=".2"/></radialGradient></defs>
-            <circle cx="430" cy="410" r="26" fill="url(#bub)">
+            <circle cx="405" cy="415" r="26" fill="url(#bub)">
               <animate attributeName="r" values="22;30;22" dur="1.6s" repeatCount="indefinite"/></circle>`;
     }
     return svg(s, '#e9e1cf');

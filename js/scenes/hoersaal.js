@@ -7,7 +7,7 @@
  * Ablauf:
  *  1. Lin kann sich nicht konzentrieren. Ben (Mitbewerber auf dieselbe Stelle) bietet Kaffee an.
  *     → Haltungsentscheidung 1 (wut / klug / herz)
- *  2. Dozent erklärt das metastabile EW-Vakuum und stellt eine Frage an den Hörsaal.
+ *  2. Dozentin erklärt das metastabile EW-Vakuum und stellt eine Frage an den Hörsaal.
  *     → Haltungsentscheidung 2
  *  3. Thermometer vom Pult nehmen (zeigt 2.725 K).
  *  4. Neben Lin nukleiert eine Vakuumblase → anklicken → Inflation.
@@ -92,7 +92,7 @@
     },
   };
 
-  // ---------- Dozent ----------
+  // ---------- Dozentin ----------
   GAME.dialogues.dozent = {
     start: {
       speaker: 'Lecturer',
@@ -189,8 +189,8 @@
 
     hotspots: [
       {
-        name: 'Lecturer', x: 405, y: 245, w: 90, h: 200,
-        look: 'He explains it as if nothing were more natural than discussing the end of the universe at eight in the morning.',
+        name: 'Lecturer', x: 438, y: 210, w: 90, h: 232,
+        look: 'She explains it as if nothing were more natural than discussing the end of the universe at eight in the morning.',
         async onClick(g) {
           if (!g.flag('wach')) {
             await g.say('Lin', 'The words rush past me. I can barely keep my eyes open.');
@@ -266,7 +266,7 @@
         look: 'The lecturer\'s desk. Notes, chalk, a laptop.',
       },
       {
-        name: 'Shimmering bubble', x: 398, y: 378, w: 64, h: 64, round: true,
+        name: 'Shimmering bubble', x: 373, y: 383, w: 64, h: 64, round: true,
         visible: (g) => g.flag('blase') && !g.flag('gesprungen'),
         look: 'A sphere of light. Its wall is sharp as an edge.',
         async onClick(g) {
@@ -277,7 +277,7 @@
           if (c === 1) return g.say('Lin', 'If it were smaller than the critical radius, it would collapse. It doesn\'t.');
           await g.say('Lin', 'Larger than the critical radius. It\'s growing – and it\'s taking me with it.');
           g.flag('gesprungen', true);
-          await g.goto('inflation', { transition: 'bubble', x: 430, y: 410 });
+          await g.goto('inflation', { transition: 'bubble', x: 405, y: 415 });
         },
       },
     ],
