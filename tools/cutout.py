@@ -96,7 +96,7 @@ def cut(path, box, out, max_h=None, pad=6, glass=False, t_fg=T_FG, frac=0.04, er
     return img.size
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[1] != "--strip-shadow":
     src = sys.argv[1]
     if sys.argv[2] == "--list":
         im, bg = load(src)
@@ -110,3 +110,38 @@ if __name__ == "__main__":
         fr = float(sys.argv[sys.argv.index("--frac") + 1]) if "--frac" in sys.argv else 0.04
         er = int(sys.argv[sys.argv.index("--erode") + 1]) if "--erode" in sys.argv else 0
         print(cut(src, box, sys.argv[3], mh, glass="--glass" in sys.argv, t_fg=tfg, frac=fr, erode=er))
+
+
+def strip_ground_shadow(path, band=0.3, dark=110):
+    """Entfernt helle Bodenschatten unter einer Figur: In den unteren `band` der Zeilen bleibt nur,
+    was zwischen der linken und rechten dunklen Konturlinie liegt; Zeilen ohne Kontur werden leer."""
+    im = np.array(Image.open(path).convert("RGBA")).astype(np.float32)
+    h = im.shape[0]
+    lum = im[..., :3].mean(axis=2)
+    outline = (lum < dark) & (im[..., 3] > 128)
+    rows = [y for y in range(h) if outline[y].sum() >= 2]
+    last = max(rows) if rows else h  # unterste Zeile mit Kontur = Unterkante der Figur
+    y0 = int(h * (1 - band))
+    up = np.where(outline[max(0, y0 - 15):y0].any(axis=0))[0]
+    bounds = (up.min(), up.max()) if len(up) else None  # Startbreite aus den Zeilen knapp über dem Band
+    for y in range(y0, h):
+        xs = np.where(outline[y])[0]
+        if y > last:
+            im[y, :, 3] = 0
+            continue
+        if len(xs) >= 2:
+            nb = (xs.min(), xs.max())
+            # nur übernehmen, wenn die Kontur plausibel ist (nicht plötzlich viel schmaler)
+            if bounds is None or (nb[1] - nb[0]) >= 0.8 * (bounds[1] - bounds[0]):
+                bounds = nb
+        if bounds:  # Zeilen mit lückenhafter Kontur nutzen die Grenzen der Zeile darüber
+            im[y, :bounds[0], 3] = 0
+            im[y, bounds[1] + 1:, 3] = 0
+    ys = np.where(im[..., 3].max(axis=1) > 5)[0]
+    Image.fromarray(im[: ys.max() + 1].astype(np.uint8), "RGBA").save(path, optimize=True)
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--strip-shadow":
+    for f in sys.argv[2:]:
+        strip_ground_shadow(f)
+        print("ohne Bodenschatten:", f)

@@ -204,26 +204,31 @@
     const fertig = g.flag('qcdGeloest');
     let s = bgImg('qcd');
     const r = rng(5);
-    const col = ['#e5534b', '#4fbf6a', '#4f8fe5'];
+    const COL = ['red', 'green', 'blue'];
+    // Quark-Figur: Flavour u/d, Farbladung red/green/blue (Fleck auf dem Körper), Antiquark d̄ mit Anti-Blau
+    const quark = (fl, c, x, y, h) =>
+      sprite(fl === 'd̄' ? 'quark-dbar-antiblue' : `quark-${fl}-${c}`, x, 0, h, { cy: y }) + label(x, y + h / 2 + 14, fl);
     if (!fertig) {
       // freie Quarks mit Gluon-Federn
       for (let i = 0; i < 14; i++) {
         const x = 340 + r() * 560, y = 70 + r() * 360;
-        const c = col[i % 3];
-        s += tok(x, y, 13, i % 2 ? 'u' : 'd', c, { sw: 1.5 });
+        s += quark(i % 2 ? 'u' : 'd', COL[i % 3], x, y, 30);
         if (i % 2) s += `<path d="M${x} ${y} q20 -25 45 -5 t40 10" stroke="#8a5a1a" stroke-width="2" fill="none" stroke-dasharray="3 3" opacity=".7"/>`;
       }
     } else {
       // Hadronen: Proton, Neutron, Pion
       const had = (x, y, name, fl) => {
-        let h = `<circle cx="${x}" cy="${y}" r="42" fill="#fff" fill-opacity=".25" stroke="${INK}" stroke-width="2"/>`;
-        fl.forEach((f, i) => {
+        // farbneutral: rot + grün + blau (Baryon) bzw. Farbe + Antifarbe (Meson)
+        let h = `<circle cx="${x}" cy="${y}" r="46" fill="#fff" fill-opacity=".3" stroke="${INK}" stroke-width="2"/>`;
+        fl.forEach(([f, c], i) => {
           const a = (i / fl.length) * Math.PI * 2 - Math.PI / 2;
-          h += tok(x + Math.cos(a) * 18, y + Math.sin(a) * 18, 12, f, col[i % 3], { sw: 1.5 });
+          h += sprite(f === 'd̄' ? 'quark-dbar-antiblue' : `quark-${f}-${c}`, x + Math.cos(a) * 20, 0, 22, { cy: y + Math.sin(a) * 18 });
         });
         return h + `<text x="${x}" y="${y + 62}" fill="${INK}" font-size="15" text-anchor="middle" font-family="sans-serif">${name}</text>`;
       };
-      s += had(450, 180, GAME.tr('proton'), ['u', 'u', 'd']) + had(640, 180, GAME.tr('neutron'), ['u', 'd', 'd']) + had(820, 300, GAME.tr('pion'), ['u', 'd̄']);
+      s += had(450, 180, GAME.tr('proton'), [['u', 'red'], ['u', 'green'], ['d', 'blue']])
+         + had(640, 180, GAME.tr('neutron'), [['u', 'red'], ['d', 'green'], ['d', 'blue']])
+         + had(820, 300, GAME.tr('pion'), [['u', 'blue'], ['d̄', 'antiblue']]);
     }
     s += lin(220, 300);
     return svg(s, '#1a0812');
@@ -245,8 +250,10 @@
     const nx = weg ? 860 : 560;
     for (let i = 0; i < 3; i++) {
       const y = 150 + i * 90;
-      s += `<path d="M${nx - 120} ${y} h100" stroke="#f4f8ff" stroke-width="3" opacity="${weg ? 0.45 : 0.8}" stroke-dasharray="${weg ? '4 6' : ''}"/>`;
-      s += tok(nx, y, 18, ['νₑ', 'νμ', 'ντ'][i], '#e6f2ff', { face: 'neutral', opacity: weg ? 0.5 : 1 });
+      const nu = ['nu-e', 'nu-mu', 'nu-tau'][i];
+      // fast durchsichtig; nach der Entkopplung noch blasser und weiter weg
+      s += weg ? sprite(nu + '-far', nx - 40, 0, 30, { cy: y }) : sprite(nu, nx - 40, 0, 46, { cy: y });
+      s += label(nx - 30, y + (weg ? 30 : 38), ['νₑ', 'νμ', 'ντ'][i]);
     }
     s += lin(220, 300);
     return svg(s, '#26100f');
