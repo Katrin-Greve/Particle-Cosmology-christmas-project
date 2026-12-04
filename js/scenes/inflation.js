@@ -241,7 +241,7 @@
         },
       },
       {
-        name: 'Lin', x: 185, y: 270, w: 80, h: 160,
+        name: 'Lin', x: 180, y: 210, w: 85, h: 222,
         look: 'I\'m still here.',
       },
     ],

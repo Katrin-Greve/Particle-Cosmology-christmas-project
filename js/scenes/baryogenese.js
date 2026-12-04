@@ -258,7 +258,7 @@
         onClick: (g) => g.dialogue('n'),
       },
       {
-        name: 'Lin', x: 225, y: 300, w: 70, h: 160,
+        name: 'Lin', x: 220, y: 240, w: 85, h: 222,
         look: 'Still here. Still curious, apparently.',
       },
     ],

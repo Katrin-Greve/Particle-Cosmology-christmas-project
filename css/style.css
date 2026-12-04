@@ -152,6 +152,18 @@ body.item-selected #stage, body.item-selected .hotspot { cursor: crosshair; }
   cursor: pointer;
 }
 #textbox.hidden { visibility: hidden; }
+/* Lins Porträt links in der Textbox (auf Papierton, damit helle Haarsträhnen sauber wirken) */
+#portrait { display: none; }
+#textbox.with-portrait { padding-left: 118px; min-height: 112px; }
+#textbox.with-portrait #portrait {
+  display: block;
+  position: absolute; left: 10px; bottom: 10px;
+  width: 96px; height: 112px;
+  object-fit: cover; object-position: 50% 8%;
+  background: #fbf6ec;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .25);
+}
 #speaker { color: var(--accent); font-weight: 700; margin-bottom: 4px; }
 #speaker.lin { color: var(--accent); }
 #speaker.other { color: var(--accent-2); }

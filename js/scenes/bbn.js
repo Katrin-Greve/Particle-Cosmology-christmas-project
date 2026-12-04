@@ -154,7 +154,7 @@
         onClick: (g) => g.say('Lin', 'For every proton and neutron, there are more than a billion photons.'),
       },
       {
-        name: 'Lin', x: 185, y: 270, w: 80, h: 160,
+        name: 'Lin', x: 180, y: 210, w: 85, h: 222,
         look: 'Still here.',
       },
     ],

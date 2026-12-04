@@ -238,7 +238,7 @@
         },
       },
       {
-        name: 'Lin', x: 290, y: 345, w: 90, h: 80,
+        name: 'Lin', x: 295, y: 290, w: 75, h: 130,
         async onClick(g) {
           if (!g.flag('wach')) return g.say('Lin', 'When did I last calculate something just out of curiosity?');
           return g.say('Lin', 'The coffee helps. A little.');

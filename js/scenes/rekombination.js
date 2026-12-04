@@ -154,7 +154,7 @@
 
     hotspots: [
       {
-        name: 'Trapped photon', x: 735, y: 305, w: 50, h: 50, round: true,
+        name: 'Trapped photon', x: 718, y: 300, w: 84, h: 60, round: true,
         look: 'A photon that cannot get anywhere.',
         async onClick(g) {
           if (!g.flag('rekGeloest')) return g.dialogue('photonRek');
@@ -182,7 +182,7 @@
         onClick: (g) => g.say('Lin', 'The electron keeps getting knocked away before it can settle. Maybe I can help it.'),
       },
       {
-        name: 'Lin', x: 185, y: 270, w: 80, h: 160,
+        name: 'Lin', x: 180, y: 210, w: 85, h: 222,
         look: 'Still here.',
       },
     ],

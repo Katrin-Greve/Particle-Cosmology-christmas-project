@@ -139,7 +139,7 @@
 
     hotspots: [
       {
-        name: 'Lonely WIMP', x: 485, y: 295, w: 70, h: 70, round: true,
+        name: 'Lonely WIMP', x: 470, y: 282, w: 100, h: 92, round: true,
         look: 'A heavy, quiet particle. It keeps looking around.',
         async onClick(g) {
           if (g.flag('wimpHaltung')) return g.say('WIMP', 'I will still be here in 13.8 billion years. Holding galaxies together.');
@@ -152,7 +152,7 @@
         onClick: (g) => g.say('Lin', g.flag('wimpGeloest') ? 'Almost no flashes anymore.' : 'Every flash is a pair that found each other – and vanished.'),
       },
       {
-        name: 'Lin', x: 185, y: 270, w: 80, h: 160,
+        name: 'Lin', x: 180, y: 210, w: 85, h: 222,
         look: 'Still here.',
       },
     ],

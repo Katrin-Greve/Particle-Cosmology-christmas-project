@@ -182,7 +182,7 @@
         },
       },
       {
-        name: 'Photon', x: 620, y: 280, w: 40, h: 40, round: true,
+        name: 'Photon', x: 596, y: 280, w: 98, h: 44, round: true,
         look: 'A photon. It does not feel the Higgs at all.',
         onClick: (g) => g.say('Photon', 'Everyone is getting heavier. I am not. I do not couple to the Higgs.'),
       },
@@ -199,7 +199,7 @@
         },
       },
       {
-        name: 'Lin', x: 825, y: 270, w: 70, h: 160,
+        name: 'Lin', x: 815, y: 210, w: 85, h: 222,
         look: 'Still here.',
       },
     ],

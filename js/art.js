@@ -56,21 +56,30 @@
     return g;
   }
 
-  // Lin: Strichmännchen mit langem, geflochtenem Zopf und Schal (Platzhalter!)
+  // ---------- Figuren aus den Gemini-Sheets (img/chars/*.png, freigestellt) ----------
+  // Seitenverhältnis Breite/Höhe je Bild (aus tools/cutout.py)
+  const SPRITE = {
+    'lin-front': 0.306, 'lin-three-quarter': 0.291,
+    'photon-curious': 1.310, 'photon-free': 0.623, 'photon-hesitant': 1.529, 'photon-rushing': 2.675,
+    'top-curious': 1.212, 'top-heavy': 2.036, 'top-light': 1.701, 'top-quiet': 1.344,
+    'wimp-alone': 1.103, 'wimp-quiet': 1.620, 'wimp-together': 1.961,
+  };
+  // Bild mit Mittelpunkt unten bei (cx, bottom) und Höhe h.
+  // o.flip spiegelt, o.opacity, o.cy: statt Unterkante den Mittelpunkt (cx, cy) verwenden, o.inner: SVG-Animation
+  function sprite(name, cx, bottom, h, o = {}) {
+    const w = h * (SPRITE[name] || 1);
+    const y = o.cy !== undefined ? o.cy - h / 2 : bottom - h;
+    const tf = o.flip ? ` transform="translate(${2 * cx} 0) scale(-1 1)"` : '';
+    return `<image href="img/chars/${name}.png" x="${cx - w / 2}" y="${y}" width="${w}" height="${h}"
+              preserveAspectRatio="none"${o.opacity !== undefined ? ` opacity="${o.opacity}"` : ''}${tf}>${o.inner || ''}</image>`;
+  }
+
+  // Lin (Character Sheet vom 04.12.). x,y = frühere Kopfmitte des Strichmännchens.
+  // Stehend: Dreiviertelansicht, Füße bei y + 130; o.flip lässt sie nach links schauen.
+  // Sitzend (Hörsaal): Frontansicht, die Sitzreihen davor verdecken den Unterkörper.
   function lin(x, y, o = {}) {
-    const s = o.s || 1;
-    const hair = '#d9622b';
-    let braid = `<g stroke="${hair}" stroke-width="${5 * s}" stroke-linecap="round" fill="none">
-      <path d="M${x - 14 * s} ${y - 8 * s} q-10 ${-14 * s} ${14 * s} ${-12 * s} q${20 * s} ${-2 * s} ${16 * s} ${14 * s}"/>
-      <path d="M${x + 15 * s} ${y - 2 * s} q${14 * s} ${20 * s} ${4 * s} ${46 * s}"/>
-    </g>
-    <g fill="${hair}">
-      <circle cx="${x + 20 * s}" cy="${y + 16 * s}" r="${3 * s}"/>
-      <circle cx="${x + 18 * s}" cy="${y + 30 * s}" r="${3 * s}"/>
-    </g>`;
-    const scarf = `<path d="M${x - 12 * s} ${y + 18 * s} q${12 * s} ${8 * s} ${24 * s} 0 l${-4 * s} ${18 * s}"
-                     stroke="#3f8f6b" stroke-width="${5 * s}" fill="none" stroke-linecap="round"/>`;
-    return stick(x, y, { ...o, color: o.color || '#1d1d1d' }) + braid + scarf;
+    if (o.seated) return sprite('lin-front', x, y + 160, 250);
+    return sprite('lin-three-quarter', x, y + 132, 222, { flip: o.flip });
   }
 
   // ---------- Gegenstände ----------
@@ -136,6 +145,8 @@
               <rect x="0" y="0" width="10" height="44" rx="5" fill="#eee" stroke="#333" stroke-width="2"/>
               <circle cx="5" cy="46" r="8" fill="#6fc3df" stroke="#333" stroke-width="2"/></g>`;
     }
+    // Lin (sitzend, hinter der Sitzreihe)
+    s += lin(330, 380, { seated: true });
     // Sitzreihen
     s += `<rect x="0" y="420" width="960" height="26" fill="#6e5236"/>
           <rect x="0" y="446" width="960" height="94" fill="#8a6a45"/>`;
@@ -149,8 +160,6 @@
     // Handy vor Lin (leuchtet)
     s += `<rect x="262" y="408" width="18" height="12" rx="2" fill="#2b3550" stroke="#111" stroke-width="2"/>
           <rect x="265" y="410" width="12" height="8" fill="#9fd3ff" opacity=".85"/>`;
-    // Lin
-    s += lin(330, 380, { seated: true, arms: 'desk', tired: !f('wach') });
     // Tunnelblase
     if (f('blase') && !f('gesprungen')) {
       s += `<defs><radialGradient id="bub"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#c9f4ff"/>
@@ -207,8 +216,7 @@
             <text x="590" y="190" fill="#c9c1e8" font-size="16" font-family="sans-serif">${GAME.tr('V(φ) – a very flat plateau')}</text>`;
     }
     // Lin
-    s += lin(220, 300, heiss ? { arms: 'down', color: '#2a1010', face: '#fff3c4' }
-                             : { arms: 'down', color: '#f3efe6', face: '#2a2440' });
+    s += lin(220, 300);
     return svg(s, '#0b0818');
   };
 
@@ -271,7 +279,7 @@
       }
     }
     // Lin
-    s += lin(260, 330, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    s += lin(260, 330);
     return svg(s, '#2a0c10');
   };
 
@@ -285,7 +293,7 @@
   // ---------- Platzhalter für Räume im Bau ----------
   A.baustelle = function (title, sub) {
     let s = `<rect width="960" height="540" fill="#1a0d0d"/>`;
-    s += lin(220, 300, { arms: 'down', color: '#f3efe6', face: '#2a2440' });
+    s += lin(220, 300);
     s += `<g transform="translate(380 220)">
             <rect width="460" height="100" rx="8" fill="#f2a541"/>
             <text x="24" y="44" font-size="24" font-weight="700" fill="#222" font-family="sans-serif">${title}</text>
@@ -297,4 +305,5 @@
   A.svg = svg;
   A.stick = stick;
   A.lin = lin;
+  A.sprite = sprite;
 })();

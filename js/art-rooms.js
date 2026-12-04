@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const A = GAME.art;
-  const { svg, lin } = A;
+  const { svg, lin, sprite } = A;
 
   // ---------- Helfer ----------
   function rng(seed) {
@@ -43,6 +43,8 @@
     return s;
   }
   A.tok = tok;
+  const label = (x, y, t, col = '#f3efe6') =>
+    `<text x="${x}" y="${y}" fill="${col}" font-size="16" font-weight="700" text-anchor="middle" font-family="serif">${t}</text>`;
 
   // ---------- Raum 3: EW-Crossover ----------
   A.ewcrossover = function (g) {
@@ -70,11 +72,21 @@
       ['γ', 640, 300, 16, '#fff6c9'],
     ];
     P.forEach(([l, x, y, r, c]) => {
-      const masselos = !an || l === 'γ';
+      if (l === 't') {
+        // Top-Quark: vor dem Crossover leicht und schwebend, danach schwer am Boden
+        s += an ? sprite('top-heavy', x, y + 40, 62) + label(x, y + 60, 't')
+                : sprite('top-light', x, y - 22, 58, { opacity: 0.75 }) + label(x, y + 16, 't');
+        return;
+      }
+      if (l === 'γ') {
+        s += sprite('photon-rushing', x, 0, 48, { cy: y }) + label(x + 10, y + 42, 'γ');
+        return;
+      }
+      const masselos = !an;
       const rr = masselos ? 16 : r;
-      s += tok(x, y, rr, l, c, { dashed: masselos && l !== 'γ' });
+      s += tok(x, y, rr, l, c, { dashed: masselos });
     });
-    s += lin(860, 300, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    s += lin(860, 300, { flip: true });
     return svg(s, '#2c0d12');
   };
 
@@ -87,15 +99,24 @@
     const n = fo ? 2 : 9;
     for (let i = 0; i < n; i++) {
       const x = 380 + r() * 520, y = 60 + r() * 330;
-      s += tok(x, y, 11, 'χ', '#b9b2cc', { sw: 1.5 }) + tok(x + 22, y + 6, 11, 'χ̄', '#8e86a6', { sw: 1.5 });
-      s += `<path d="M${x + 4} ${y - 18} l6 -8 l4 6 l6 -9" stroke="#fff3a0" stroke-width="2" fill="none" opacity=".7"/>`;
+      s += sprite('wimp-together', x + 11, y + 16, 36, { opacity: 0.85 });
+      s += `<path d="M${x + 4} ${y - 24} l6 -8 l4 6 l6 -9" stroke="#fff3a0" stroke-width="2" fill="none" opacity=".7"/>`;
     }
-    // der einsame WIMP
-    s += tok(520, 330, 30, 'χ', '#b9b2cc', { face: 'sad', labelColor: '#e8e2f6' });
+    // Ein Photon fliegt immer wieder ungehindert durch den einsamen WIMP:
+    // Dunkle Materie wechselwirkt nicht elektromagnetisch. (Photon liegt HINTER dem WIMP.)
+    s += sprite('photon-rushing', 520, 0, 40, {
+      cy: 332,
+      inner: `<animateTransform attributeName="transform" type="translate" dur="6s" repeatCount="indefinite"
+                values="-260 0; 460 0; 460 0" keyTimes="0; 0.45; 1"/>
+              <animate attributeName="opacity" dur="6s" repeatCount="indefinite"
+                values="0; 1; 1; 0; 0" keyTimes="0; 0.06; 0.38; 0.45; 1"/>`,
+    });
+    // der einsame WIMP (durchscheinend)
+    s += sprite('wimp-alone', 520, 372, 92, { opacity: 0.88 }) + label(520, 392, 'χ', '#e8e2f6');
     if (fo) {
-      for (let i = 0; i < 6; i++) s += tok(120 + r() * 760, 40 + r() * 140, 9, '', '#b9b2cc', { sw: 1, opacity: 0.6 });
+      for (let i = 0; i < 6; i++) s += sprite('wimp-quiet', 120 + r() * 760, 52 + r() * 140, 22, { opacity: 0.6 });
     }
-    s += lin(220, 300, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    s += lin(220, 300);
     return svg(s, '#220a10');
   };
 
@@ -125,7 +146,7 @@
       };
       s += had(450, 180, GAME.tr('proton'), ['u', 'u', 'd']) + had(640, 180, GAME.tr('neutron'), ['u', 'd', 'd']) + had(820, 300, GAME.tr('pion'), ['u', 'd̄']);
     }
-    s += lin(220, 300, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    s += lin(220, 300);
     return svg(s, '#1a0812');
   };
 
@@ -148,7 +169,7 @@
       s += `<path d="M${nx - 120} ${y} h100" stroke="#cfe8ff" stroke-width="3" opacity="${weg ? 0.25 : 0.5}" stroke-dasharray="${weg ? '4 6' : ''}"/>`;
       s += tok(nx, y, 18, ['νₑ', 'νμ', 'ντ'][i], '#cfe8ff', { face: 'neutral', opacity: weg ? 0.45 : 1, labelColor: '#e6f4ff' });
     }
-    s += lin(220, 300, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    s += lin(220, 300);
     return svg(s, '#26100f');
   };
 
@@ -167,7 +188,7 @@
     } else {
       for (let i = 0; i < 4; i++) s += tok(430 + i * 110, 300 + (i % 2) * 40, 22, '⁴He', '#9fe0c4', { sw: 2 });
     }
-    s += lin(220, 300, { arms: 'down', color: '#1d1010', face: '#f3e3cf' });
+    s += lin(220, 300);
     return svg(s, '#2b1410');
   };
 
@@ -179,7 +200,7 @@
       s += plasma('pl8', '#f0a15c', '#b4563a', '#4a1c1c', 81, 60, '#fff2d8');
       s += `<rect width="960" height="540" fill="#ffd9b0" opacity=".25"/>`; // undurchsichtiger Nebel
       s += tok(520, 260, 14, 'p', '#f2a541') + tok(640, 200, 9, 'e⁻', '#e89ab2', { sw: 1.5 });
-      s += tok(760, 330, 16, 'γ', '#fff6c9', { face: 'sad', labelColor: '#3a1a10' });
+      s += sprite('photon-hesitant', 760, 0, 54, { cy: 330 });
     } else {
       s += `<defs><radialGradient id="pl8b" cx="50%" cy="50%" r="80%"><stop offset="0" stop-color="#3a1f2a"/>
               <stop offset="1" stop-color="#0d0a18"/></radialGradient></defs><rect width="960" height="540" fill="url(#pl8b)"/>`;
@@ -188,9 +209,9 @@
         const x = 380 + r() * 520, y = 60 + r() * 380;
         s += `<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="#e89ab2" stroke-width="1.5" opacity=".7"/>` + tok(x, y, 6, '', '#f2a541', { sw: 1 });
       }
-      s += tok(760, 330, 16, 'γ', '#fff6c9', { face: 'neutral', labelColor: '#fff6c9' });
+      s += sprite('photon-free', 760, 0, 96, { cy: 300 });
     }
-    s += lin(220, 300, { arms: 'down', color: klar ? '#f3efe6' : '#1d1010', face: klar ? '#2a2440' : '#f3e3cf' });
+    s += lin(220, 300);
     return svg(s, '#0d0a18');
   };
 
@@ -209,8 +230,8 @@
     s += `<text x="600" y="410" fill="#c9c1e8" font-size="15" text-anchor="middle" font-family="sans-serif">${GAME.tr('surface of last scattering')}</text>`;
     // Photonen fliegen mit Lin nach rechts
     for (let i = 0; i < 9; i++) s += `<path d="M${120 + i * 30} ${120 + i * 37} h60" stroke="#fff6c9" stroke-width="2" opacity=".4"/>`;
-    s += tok(340, 150, 18, 'γ', '#fff6c9', { face: 'neutral', labelColor: '#fff6c9' });
-    s += lin(220, 300, { arms: 'wave', color: '#f3efe6', face: '#2a2440' });
+    s += sprite('photon-rushing', 350, 0, 50, { cy: 150 });
+    s += lin(220, 300);
     return svg(s, '#07060f');
   };
 })();

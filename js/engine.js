@@ -66,7 +66,7 @@
   function cacheDom() {
     ['scene-title', 'thermo', 'thermo-T', 'thermo-t', 'background', 'hotspots',
      'hover-label', 'transition', 'textbox', 'speaker', 'text', 'choices',
-     'inventory', 'inv-hint', 'stage', 'btn-restart', 'overlay', 'thermo-mark'].forEach((id) => (el[id] = $(id)));
+     'inventory', 'inv-hint', 'stage', 'btn-restart', 'overlay', 'thermo-mark', 'portrait'].forEach((id) => (el[id] = $(id)));
   }
 
   // ---------- Textbox ----------
@@ -114,12 +114,27 @@
         b.addEventListener('click', (ev) => {
           ev.stopPropagation();
           el.choices.innerHTML = '';
-          if (opt && opt.tend) tend(opt.tend);
+          if (opt && opt.tend) {
+            tend(opt.tend);
+            // Lins nächste Zeilen zeigen das passende Porträt
+            linMood = TEND_MOOD[opt.tend];
+          }
           resolve(i);
         });
         el.choices.appendChild(b);
       });
     });
+  }
+
+  // ---------- Lins Dialogporträt ----------
+  // Stimmungen: curious (Standard), tired (Hörsaal, bevor sie wach ist),
+  // nach einer Haltungsentscheidung bis zum Ende des Dialogs: determined / curious / moved.
+  const TEND_MOOD = { wut: 'determined', klug: 'curious', herz: 'moved' };
+  let linMood = null;
+  function portraitMood() {
+    if (linMood) return linMood;
+    if (state.scene === 'hoersaal' && !state.flags.wach) return 'tired';
+    return 'curious';
   }
 
   let lastBox = null;
@@ -129,6 +144,11 @@
     el.speaker.textContent = tr(speaker || '');
     el.speaker.className = !speaker ? 'narrator' : speaker === 'Lin' ? 'lin' : 'other';
     el.text.innerHTML = tr(text);
+    if (el.portrait) {
+      const lin = speaker === 'Lin';
+      el.textbox.classList.toggle('with-portrait', lin);
+      if (lin) el.portrait.src = `img/chars/lin-${portraitMood()}.png`;
+    }
   }
   function relabelTextbox() {
     if (lastBox && !el.textbox.classList.contains('hidden')) {
@@ -143,6 +163,7 @@
   }
 
   function hideTextbox() {
+    linMood = null;
     el.textbox.classList.add('hidden');
     el.choices.innerHTML = '';
   }
