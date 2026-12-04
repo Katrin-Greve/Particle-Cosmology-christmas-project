@@ -63,6 +63,7 @@
     'photon-curious': 1.310, 'photon-free': 0.623, 'photon-hesitant': 1.529, 'photon-rushing': 2.675,
     'top-curious': 1.212, 'top-heavy': 2.036, 'top-light': 1.701, 'top-quiet': 1.344,
     'wimp-alone': 1.103, 'wimp-quiet': 1.620, 'wimp-together': 1.961,
+    'sphaleron-balancing': 0.713, 'sphaleron-hopping': 1.356, 'sphaleron-stuck': 1.314, 'sphaleron-farewell': 1.147,
   };
   // Bild mit Mittelpunkt unten bei (cx, bottom) und Höhe h.
   // o.flip spiegelt, o.opacity, o.cy: statt Unterkante den Mittelpunkt (cx, cy) verwenden, o.inner: SVG-Animation

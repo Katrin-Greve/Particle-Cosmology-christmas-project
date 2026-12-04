@@ -46,6 +46,60 @@
   const label = (x, y, t, col = '#f3efe6') =>
     `<text x="${x}" y="${y}" fill="${col}" font-size="16" font-weight="700" text-anchor="middle" font-family="serif">${t}</text>`;
 
+  // ---------- Sphaleron-Landschaft (Raum 3) ----------
+  // Periodische Hügel = Vakua der schwachen Kraft (alle Täler gleich tief), Kämme = Sattelpunkte.
+  // Vor dem Crossover: niedrige Kämme, der Sphaleron hüpft von Tal zu Tal.
+  // Nach dem Crossover: Die Barriere wächst mit dem Higgs-Feld (~ v(T)), der Sphaleron sitzt fest
+  // und verabschiedet sich (Ausfrieren bei ~130 GeV).
+  const HILLS = {
+    x: -20, w: 300, bottom: 374, low: 36, high: 82,
+    crests: [0.1065, 0.2977, 0.4983, 0.6957, 0.8920], // Anteil der Breite (aus dem Bild gemessen)
+    valleys: [0.2011, 0.3985, 0.5944, 0.7912],
+    valleyDepth: 0.477, // Tal liegt 47,7 % der Höhe unter dem Kamm
+  };
+  let hillsGrown = false;     // Wachsen nur einmal pro Sitzung abspielen
+  let farewellShown = false;  // Abschied nur einmal pro Sitzung abspielen
+  function sphaleronHills(g) {
+    const H = HILLS, an = g.flag('higgsAn'), weg = g.flag('sphaleronWeg');
+    const vx = H.valleys.map((f) => H.x + f * H.w);
+    const cx = H.crests.map((f) => H.x + f * H.w);
+    const valleyY = (h) => H.bottom - h + H.valleyDepth * h;
+    let s = '';
+    if (!an) {
+      // niedrige Kämme, Sphaleron hüpft über die Sattelpunkte
+      s += `<image href="img/props/sphaleron-hills.png" x="${H.x}" y="${H.bottom - H.low}" width="${H.w}" height="${H.low}" preserveAspectRatio="none"/>`;
+      const y0 = valleyY(H.low) - 15;
+      let path = `M${vx[0]} ${y0}`;
+      for (let i = 1; i < vx.length; i++) path += ` Q${cx[i]} ${y0 - 62} ${vx[i]} ${y0}`;
+      s += `<g opacity="0">${sprite('sphaleron-hopping', 0, 0, 30, { cy: 0 })}
+              <animateMotion dur="7s" repeatCount="indefinite" path="${path}" keyPoints="0;1;1" keyTimes="0;0.85;1" calcMode="linear"/>
+              <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.06;0.8;0.86;1"/>
+            </g>`;
+      return s;
+    }
+    // Kämme wachsen (einmal animiert)
+    const grow = !hillsGrown;
+    hillsGrown = true;
+    const anim = (attr, from, to) => grow
+      ? `<animate attributeName="${attr}" from="${from}" to="${to}" dur="3s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1" keyTimes="0;1"/>` : '';
+    s += `<image href="img/props/sphaleron-hills.png" x="${H.x}" y="${H.bottom - H.high}" width="${H.w}" height="${H.high}" preserveAspectRatio="none">
+            ${anim('y', H.bottom - H.low, H.bottom - H.high)}${anim('height', H.low, H.high)}</image>`;
+    const vy = valleyY(H.high) + 3, vyLow = valleyY(H.low) + 3;
+    if (!weg) {
+      // sitzt im Tal fest
+      const h = 28, w = h * 1.314;
+      s += `<image href="img/chars/sphaleron-stuck.png" x="${vx[1] - w / 2}" y="${vy - h}" width="${w}" height="${h}" preserveAspectRatio="none">
+              ${anim('y', vyLow - h, vy - h)}</image>`;
+    } else if (!farewellShown) {
+      // Abschied: steigt auf und verblasst
+      farewellShown = true;
+      s += `<g>${sprite('sphaleron-farewell', vx[1], vy, 34)}
+              <animateTransform attributeName="transform" type="translate" from="0 0" to="0 -70" dur="3s" fill="freeze"/>
+              <animate attributeName="opacity" from="0.9" to="0" dur="3s" fill="freeze"/></g>`;
+    }
+    return s;
+  }
+
   // ---------- Raum 3: EW-Crossover ----------
   A.ewcrossover = function (g) {
     const an = g.flag('higgsAn');
@@ -58,14 +112,10 @@
       s += `<circle cx="480" cy="140" r="${40 + k * 26}" fill="none" stroke="#fff3d6" stroke-width="2" opacity="${an ? 0.55 / k : 0.2 / k}"/>`;
     }
     s += tok(480, 140, 40, 'H', '#e7c35a', { ink: '#3a2a00' });
-    // Sphaleron (verabschiedet sich nach dem Crossover)
-    if (!g.flag('sphaleronWeg')) {
-      s += `<path d="M30 230 q30 -60 60 0 q30 -60 60 0 q30 -60 60 0" stroke="${ink}" stroke-width="2.5" fill="none" opacity=".7"/>`;
-      s += tok(120, 188, 13, '', '#8fd18a', { face: 'neutral', stroke: ink, sw: 1.5 });
-    }
+    s += sphaleronHills(g);
     // Teilchen – vor dem Crossover ohne Masse vom Higgs (gestrichelt), danach gefüllt, Größe ~ Masse
     const P = [
-      ['t', 300, 400, 34, '#a98bd9'],
+      ['t', 322, 400, 34, '#a98bd9'],
       ['Z', 420, 430, 27, '#7fb7e6'],
       ['W', 520, 440, 26, '#7fb7e6'],
       ['b', 610, 410, 12, '#a98bd9'],

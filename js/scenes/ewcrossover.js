@@ -173,7 +173,7 @@
         },
       },
       {
-        name: 'Top quark', x: 262, y: 362, w: 76, h: 76, round: true,
+        name: 'Top quark', x: 270, y: 330, w: 105, h: 110,
         look: 'The top quark. Big and pleased with itself.',
         async onClick(g) {
           if (!g.flag('massen')) return g.say('Top quark', 'Just wait until the Higgs settles and someone weighs us. You will see.');
@@ -187,7 +187,7 @@
         onClick: (g) => g.say('Photon', 'Everyone is getting heavier. I am not. I do not couple to the Higgs.'),
       },
       {
-        name: 'Sphaleron', x: 100, y: 168, w: 40, h: 40, round: true,
+        name: 'Sphaleron', x: 0, y: 280, w: 280, h: 95,
         visible: (g) => !g.flag('sphaleronWeg'),
         look: 'The sphaleron, still hopping – but more and more slowly.',
         async onClick(g) {
