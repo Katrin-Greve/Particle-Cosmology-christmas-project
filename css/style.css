@@ -203,7 +203,8 @@ body.item-selected #stage, body.item-selected .hotspot { cursor: crosshair; }
   cursor: pointer;
   font-size: 26px;
 }
-.inv-item svg { width: 40px; height: 40px; }
+.inv-item svg, .inv-item img { width: 40px; height: 40px; object-fit: contain; }
+.thermo-icon { height: 22px; width: auto; vertical-align: middle; }
 .inv-item:hover { border-color: #5a5270; }
 .inv-item.selected { border-color: var(--accent); box-shadow: 0 0 8px var(--accent); }
 #inv-hint { color: var(--muted); font-size: 13px; text-align: right; }

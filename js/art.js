@@ -95,18 +95,20 @@
   }
 
   // ---------- Gegenstände ----------
+  // Inventar-Symbole: gemalte Gegenstände (img/items, Gemini 04.12.)
+  const itemImg = (n) => `<img src="img/items/${n}.png" alt="">`;
   A.icons = {
-    kaffee: `<svg viewBox="0 0 40 40"><path d="M9 12h18l-2 22H11z" fill="#f3efe6" stroke="#333" stroke-width="2"/>
-      <path d="M27 17q7 0 6 7t-8 5" fill="none" stroke="#333" stroke-width="2"/>
-      <path d="M14 8q2-3 0-6M19 8q2-3 0-6" stroke="#bbb" stroke-width="2" fill="none"/>
-      <rect x="10" y="20" width="16" height="5" fill="#7a4a2a"/></svg>`,
-    becher: `<svg viewBox="0 0 40 40"><path d="M9 12h18l-2 22H11z" fill="#f3efe6" stroke="#333" stroke-width="2"/>
-      <path d="M27 17q7 0 6 7t-8 5" fill="none" stroke="#333" stroke-width="2"/></svg>`,
-    thermometer: `<svg viewBox="0 0 40 40"><rect x="16" y="3" width="8" height="26" rx="4" fill="#eee" stroke="#333" stroke-width="2"/>
-      <circle cx="20" cy="31" r="6" fill="#6fc3df" stroke="#333" stroke-width="2"/>
-      <rect x="18.5" y="14" width="3" height="16" fill="#6fc3df"/>
-      <path d="M24 9h4M24 14h3M24 19h4" stroke="#333" stroke-width="1.5"/></svg>`,
+    kaffee: itemImg('coffee'),
+    becher: itemImg('coffee'),
+    thermometer: itemImg('thermometer'),
   };
+  // Gegenstand in einer Szene: Mittelpunkt unten (cx, bottom), Höhe h, optional gedreht
+  const ITEM = { coffee: 0.463, thermometer: 0.793, phone: 1.137 };
+  function item(n, cx, bottom, h, rot = 0) {
+    const w = h * ITEM[n];
+    const tf = rot ? ` transform="rotate(${rot} ${cx} ${bottom - h / 2})"` : '';
+    return `<image href="img/items/${n}.png" x="${cx - w / 2}" y="${bottom - h}" width="${w}" height="${h}" preserveAspectRatio="none"${tf}/>`;
+  }
 
   // ---------- Szene: Hörsaal KP 304 ----------
   // Gemalter Hintergrund (img/bg/hoersaal.jpg, Gemini 04.12.): Fenster links, leere Tafel
@@ -114,12 +116,10 @@
   // Tafelanschrieb, Uhrzeiger und Thermometer kommen aus dem Code (übersetzbar bzw. anklickbar).
   A.hoersaal = function (g) {
     const f = (n) => g.flag(n);
-    const BG = `<image href="img/bg/hoersaal.jpg" x="0" y="0" width="960" height="540" preserveAspectRatio="xMidYMid slice"`;
+    // Am Ende (Rückkehr) ist die Sonne aufgegangen: gleiches Bild mit Morgenlicht
+    const bgFile = f('zurueck') ? 'hoersaal-sunrise' : 'hoersaal';
+    const BG = `<image href="img/bg/${bgFile}.jpg" x="0" y="0" width="960" height="540" preserveAspectRatio="xMidYMid slice"`;
     let s = BG + '/>';
-    // Am Ende (Rückkehr) dämmert es draußen
-    if (f('zurueck')) {
-      s += `<rect x="12" y="0" width="164" height="338" fill="#f0b47a" opacity=".55" style="mix-blend-mode:screen"/>`;
-    }
     // Tafelanschrieb: Higgs-Potential (metastabil) – ursprünglich für eine Tafel bei (260,40) 500×200 gezeichnet
     s += `<g transform="matrix(1.074 0 0 1.02 -1.2 54.2)">
           <g stroke="#f4f4ee" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".9">
@@ -147,9 +147,7 @@
     s += sprite('lecturer-pointing', 480, 442, 232);
     // Thermometer auf dem Pult
     if (!f('thermometerGenommen')) {
-      s += `<g transform="translate(735 312) rotate(70)">
-              <rect x="0" y="0" width="10" height="44" rx="5" fill="#eee" stroke="#333" stroke-width="2"/>
-              <circle cx="5" cy="46" r="8" fill="#6fc3df" stroke="#333" stroke-width="2"/></g>`;
+      s += item('thermometer', 715, 342, 56, 42); // liegt quer auf dem Pult
     }
     // Ben (sitzt links, schaut zu Lin) und Lin – hinter der Bankreihe
     s += sprite('ben-three-quarter', 150, 626, 262, { flip: true });
@@ -158,12 +156,10 @@
     s += `<defs><clipPath id="bank"><rect x="0" y="449" width="960" height="91"/></clipPath></defs>
           <g clip-path="url(#bank)">${BG}/></g>`;
     // Kaffeebecher: erst bei Ben, später bei Lin; Handy vor Lin (leuchtet)
-    const cup = (x) => `<path d="M${x} 455h22l-2 22h-18z" fill="#f3efe6" stroke="#333" stroke-width="2"/>
-            <path d="M${x + 22} 460q7 0 6 6t-7 5" fill="none" stroke="#333" stroke-width="2"/>`;
+    const cup = (x) => item('coffee', x + 11, 484, 40);
     s += cup(196);
     s += f('kaffee') ? cup(372) : cup(222);
-    s += `<rect x="262" y="463" width="18" height="12" rx="2" fill="#2b3550" stroke="#111" stroke-width="2"/>
-          <rect x="265" y="465" width="12" height="8" fill="#9fd3ff" opacity=".85"/>`;
+    s += item('phone', 271, 480, 22);
     // Tunnelblase
     if (f('blase') && !f('gesprungen')) {
       s += `<defs><radialGradient id="bub"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#c9f4ff"/>
