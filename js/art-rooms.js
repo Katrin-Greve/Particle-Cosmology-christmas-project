@@ -49,19 +49,21 @@
   // ---------- Raum 3: EW-Crossover ----------
   A.ewcrossover = function (g) {
     const an = g.flag('higgsAn');
-    let s = plasma('pl3', '#d9772f', '#8a3324', '#2c0d12', 31, 80, '#ffe2bf');
+    const ink = '#4a2a1e'; // dunkle Schrift/Linien auf dem hellen, gemalten Hintergrund
+    // Gemalter Hintergrund (Gemini, 04.12.): warme Plasma-Landschaft, Boden ab y ≈ 345
+    let s = `<image href="img/bg/ewcrossover.jpg" x="0" y="0" width="960" height="540" preserveAspectRatio="xMidYMid slice"/>`;
     if (an) s += `<rect width="960" height="540" fill="#f0c95a" opacity=".16"/>`;
-    // Higgs mit Feldwellen
+    // Higgs mit Feldwellen (das Bild hat oben schon eine sanfte Welle)
     for (let k = 1; k <= 4; k++) {
-      s += `<circle cx="480" cy="140" r="${40 + k * 26}" fill="none" stroke="#f0c95a" stroke-width="2" opacity="${an ? 0.5 / k : 0.18 / k}"/>`;
+      s += `<circle cx="480" cy="140" r="${40 + k * 26}" fill="none" stroke="#fff3d6" stroke-width="2" opacity="${an ? 0.55 / k : 0.2 / k}"/>`;
     }
     s += tok(480, 140, 40, 'H', '#e7c35a', { ink: '#3a2a00' });
     // Sphaleron (verabschiedet sich nach dem Crossover)
     if (!g.flag('sphaleronWeg')) {
-      s += `<path d="M30 230 q30 -60 60 0 q30 -60 60 0 q30 -60 60 0" stroke="#f3efe6" stroke-width="2.5" fill="none" opacity=".8"/>`;
-      s += tok(120, 188, 13, '', '#8fd18a', { face: 'neutral' });
+      s += `<path d="M30 230 q30 -60 60 0 q30 -60 60 0 q30 -60 60 0" stroke="${ink}" stroke-width="2.5" fill="none" opacity=".7"/>`;
+      s += tok(120, 188, 13, '', '#8fd18a', { face: 'neutral', stroke: ink, sw: 1.5 });
     }
-    // Teilchen – vor dem Crossover masselos (gestrichelt), danach gefüllt, Größe ~ Masse
+    // Teilchen – vor dem Crossover ohne Masse vom Higgs (gestrichelt), danach gefüllt, Größe ~ Masse
     const P = [
       ['t', 300, 400, 34, '#a98bd9'],
       ['Z', 420, 430, 27, '#7fb7e6'],
@@ -74,20 +76,20 @@
     P.forEach(([l, x, y, r, c]) => {
       if (l === 't') {
         // Top-Quark: vor dem Crossover leicht und schwebend, danach schwer am Boden
-        s += an ? sprite('top-heavy', x, y + 40, 62) + label(x, y + 60, 't')
-                : sprite('top-light', x, y - 22, 58, { opacity: 0.75 }) + label(x, y + 16, 't');
+        s += an ? sprite('top-heavy', x, y + 40, 62) + label(x, y + 60, 't', ink)
+                : sprite('top-light', x, y - 22, 58, { opacity: 0.75 }) + label(x, y + 16, 't', ink);
         return;
       }
       if (l === 'γ') {
-        s += sprite('photon-rushing', x, 0, 48, { cy: y }) + label(x + 10, y + 42, 'γ');
+        s += sprite('photon-rushing', x, 0, 48, { cy: y }) + label(x + 10, y + 42, 'γ', ink);
         return;
       }
       const masselos = !an;
       const rr = masselos ? 16 : r;
-      s += tok(x, y, rr, l, c, { dashed: masselos });
+      s += tok(x, y, rr, l, c, { dashed: masselos, stroke: ink, sw: 2, ink });
     });
     s += lin(860, 300, { flip: true });
-    return svg(s, '#2c0d12');
+    return svg(s, '#e8a07e');
   };
 
   // ---------- Raum 4: WIMP-Freeze-out ----------
