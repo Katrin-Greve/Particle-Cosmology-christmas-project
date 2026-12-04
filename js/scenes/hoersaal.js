@@ -26,7 +26,7 @@
       await g.wait(500);
       await g.say('', 'Right next to Lin, the air begins to shimmer, as if space itself were folding.');
       await g.say('Lecturer', '… so, reassuringly: nothing will happen within our lifetimes.');
-      await g.say('Lin', 'Nobody else seems to notice.');
+      await g.say('Lin', 'Nobody else notices. Of course not.');
     }
   }
 
@@ -152,32 +152,57 @@
       next: 'frage',
     },
     frage: {
+      speaker: 'Student',
+      text: 'And why do we calculate this if it never happens anyway?',
+      next: 'frage2',
+    },
+    frage2: {
       speaker: 'Lecturer',
-      text: 'A question for all of you: why do we calculate something like this if it practically never happens?',
+      text: 'Good question. Would anyone like to answer?',
+      next: 'frage3',
+    },
+    frage3: {
+      speaker: '',
+      text: 'Her gaze comes to rest on Lin.',
       next: 'antwort',
     },
     antwort: {
       speaker: 'Lin',
       text: '',
       choices: [
-        { text: '(quietly) Because it gets papers written. And papers get you positions.', tend: 'wut', next: 'a_wut' },
+        { text: '(louder than planned) So we have one more paper. For the application. For the position that doesn\'t exist.', tend: 'wut', next: 'a_wut' },
         { text: 'Because the lifetime depends sensitively on the top mass and the couplings. It tests the Standard Model up to enormous energies.', tend: 'klug', next: 'a_klug' },
-        { text: 'Because we want to know what ground we are standing on – even if it holds.', tend: 'herz', next: 'a_herz' },
+        { text: 'Because we want to know what ground we are standing on. Even if it holds.', tend: 'herz', next: 'a_herz' },
       ],
     },
     a_wut: {
       speaker: 'Lecturer',
-      text: 'That too, unfortunately. But I hope not only that.',
+      text: '… That is unfortunately not entirely wrong. But I hope it is not the only reason.',
+      next: 'a_wut2',
+    },
+    a_wut2: {
+      speaker: '',
+      text: 'Twenty heads turn towards Lin. Ben takes notes very attentively.',
       next: 'thermo',
     },
     a_klug: {
       speaker: 'Lecturer',
       text: 'Exactly. A question that never becomes practical still puts real measurements to the test.',
+      next: 'a_klug2',
+    },
+    a_klug2: {
+      speaker: 'Lecturer',
+      text: 'And it is the only calculation where 10<sup>−330</sup> is good news.',
       next: 'thermo',
     },
     a_herz: {
       speaker: 'Lecturer',
       text: 'That may be the best reason. Curiosity doesn\'t have to justify itself.',
+      next: 'a_herz2',
+    },
+    a_herz2: {
+      speaker: 'Lecturer',
+      text: 'Except in a grant proposal.',
       next: 'thermo',
     },
     thermo: {
