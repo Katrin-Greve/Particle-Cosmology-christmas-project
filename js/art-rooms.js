@@ -308,14 +308,10 @@
   // ---------- Raum 9: Letzte Streuung ----------
   A.cmb = function (g) {
     let s = bgImg('cmb');
-    // Ellipse: die „Oberfläche der letzten Streuung“ als CMB-Karte
-    const r = rng(17);
-    s += `<ellipse cx="600" cy="250" rx="250" ry="130" fill="#7a2f2a" stroke="#f3efe6" stroke-width="2" opacity=".85"/>`;
-    for (let i = 0; i < 70; i++) {
-      const a = r() * Math.PI * 2, d = Math.sqrt(r());
-      s += `<circle cx="${600 + Math.cos(a) * d * 235}" cy="${250 + Math.sin(a) * d * 118}" r="${6 + r() * 12}"
-               fill="${r() > 0.5 ? '#d9773a' : '#4a6fb0'}" opacity=".35"/>`;
-    }
+    // Oberfläche der letzten Streuung: CMB-Karte (Bild: ESA and the Planck Collaboration, Nennung im Abspann)
+    s += `<defs><clipPath id="cmbOval"><ellipse cx="600" cy="250" rx="250" ry="125"/></clipPath></defs>
+          <image href="img/props/cmb-map.jpg" x="350" y="125" width="500" height="250" preserveAspectRatio="none" clip-path="url(#cmbOval)"/>
+          <ellipse cx="600" cy="250" rx="250" ry="125" fill="none" stroke="#f3efe6" stroke-width="2" opacity=".8"/>`;
     s += `<text x="600" y="410" fill="#c9c1e8" font-size="15" text-anchor="middle" font-family="sans-serif">${GAME.tr('surface of last scattering')}</text>`;
     // Photonen fliegen mit Lin nach rechts
     for (let i = 0; i < 9; i++) s += `<path d="M${120 + i * 30} ${120 + i * 37} h60" stroke="#fff6c9" stroke-width="2" opacity=".4"/>`;

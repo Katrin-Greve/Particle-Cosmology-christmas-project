@@ -225,31 +225,25 @@
           <text x="40" y="246" fill="${INK}" font-size="13" font-family="sans-serif" opacity=".85">${GAME.tr('vacua of the weak force')}</text>`;
     s += sprite('sphaleron-balancing', 20 + 0.4983 * 250, 163, 40);
     s += `<text x="133" y="112" fill="${INK}" font-size="13" font-family="sans-serif">B+L</text>`;
-    // Waage (Materie / Antimaterie)
+    // Waage (Materie / Antimaterie), gemalt in Einzelteilen (Gemini 04.12.):
+    // Balken dreht sich um den Drehpunkt, die Schalen hängen weiter senkrecht an den Ringen
     const tilt = f('asymmetrie') ? -3 : 0; // übertrieben – echt wären 10^-9
-    s += `<line x1="500" y1="200" x2="500" y2="430" stroke="#8a5a30" stroke-width="6"/>
-          <path d="M455 440 h90 l-15 -14 h-60z" fill="#8a5a30"/>
-          <g transform="rotate(${tilt} 500 210)">
-            <line x1="370" y1="210" x2="630" y2="210" stroke="#8a5a30" stroke-width="6" stroke-linecap="round"/>
-            <g transform="translate(370 210) rotate(${-tilt})">
-              <line x1="0" y1="0" x2="-30" y2="90" stroke="#8a5a30" stroke-width="2"/><line x1="0" y1="0" x2="30" y2="90" stroke="#8a5a30" stroke-width="2"/>
-              <path d="M-45 90 h90 q-10 26 -45 26 q-35 0 -45 -26z" fill="#8a5a30"/>
-              <circle cx="-14" cy="82" r="8" fill="#f2a541"/><circle cx="2" cy="80" r="8" fill="#f2a541"/><circle cx="17" cy="83" r="8" fill="#f2a541"/>
-              <text x="0" y="140" fill="#4a2a1e" font-size="14" text-anchor="middle" font-family="sans-serif">${GAME.tr('matter')}</text>
-            </g>
-            <g transform="translate(630 210) rotate(${-tilt})">
-              <line x1="0" y1="0" x2="-30" y2="90" stroke="#8a5a30" stroke-width="2"/><line x1="0" y1="0" x2="30" y2="90" stroke="#8a5a30" stroke-width="2"/>
-              <path d="M-45 90 h90 q-10 26 -45 26 q-35 0 -45 -26z" fill="#8a5a30"/>
-              <circle cx="-14" cy="82" r="8" fill="#6fc3df"/><circle cx="2" cy="80" r="8" fill="#6fc3df"/><circle cx="17" cy="83" r="8" fill="#6fc3df"/>
-              <text x="0" y="140" fill="#4a2a1e" font-size="14" text-anchor="middle" font-family="sans-serif">${GAME.tr('antimatter')}</text>
-            </g>
-          </g>`;
-    // CP-Spiegel
-    s += `<rect x="770" y="90" width="140" height="230" rx="8" fill="#3c4a63" stroke="#d8c48a" stroke-width="6"/>
-          <rect x="782" y="102" width="116" height="206" fill="#9fb6d6" opacity=".55"/>
-          <path d="M800 130 l30 -20 M820 170 l40 -26" stroke="#fff" stroke-width="3" opacity=".6"/>
-          <circle cx="868" cy="268" r="6" fill="#5a5a5a" opacity=".55"/>
-          <text x="840" y="342" fill="#4a2a1e" font-size="13" text-anchor="middle" font-family="sans-serif">${GAME.tr('CP mirror')}</text>`;
+    const PX = 500, PY = 210;                       // Drehpunkt
+    const bs = 0.35;                                // Maßstab des Balkens (Bild 856×60, Loch bei 421,30)
+    const ringL = -393 * bs, ringR = 407 * bs;      // Ringe relativ zum Drehpunkt
+    const rad = tilt * Math.PI / 180;
+    const ring = (dx) => [PX + dx * Math.cos(rad), PY + dx * Math.sin(rad)];
+    const PH = 170, PW = PH * 372 / 513;            // Schale (Ring bei 180,28 im Bild 372×513)
+    const pan = (name, [rx, ry], label) =>
+      `<image href="img/props/${name}.png" x="${(rx - 180 * PH / 513).toFixed(1)}" y="${(ry - 28 * PH / 513).toFixed(1)}" width="${PW.toFixed(1)}" height="${PH}"/>
+       <text x="${rx.toFixed(1)}" y="${(ry + PH + 6).toFixed(1)}" fill="${INK}" font-size="14" text-anchor="middle" font-family="sans-serif">${GAME.tr(label)}</text>`;
+    const SH = 242, SW = SH * 178 / 600;            // Ständer (Drehpunkt bei 89,30 im Bild 178×600)
+    s += `<image href="img/props/scale-stand.png" x="${(PX - 89 * SH / 600).toFixed(1)}" y="${(PY - 30 * SH / 600).toFixed(1)}" width="${SW.toFixed(1)}" height="${SH}"/>`;
+    s += pan('scale-pan-matter', ring(ringL), 'matter') + pan('scale-pan-antimatter', ring(ringR), 'antimatter');
+    s += `<g transform="rotate(${tilt} ${PX} ${PY})"><image href="img/props/scale-beam.png" x="${PX - 421 * bs}" y="${PY - 30 * bs}" width="${856 * bs}" height="${60 * bs}"/></g>`;
+    // CP-Spiegel (gemalt; kleiner Fleck unten rechts = winzige CP-Verletzung im CKM)
+    s += `<image href="img/props/cp-mirror.png" x="${840 - 51}" y="70" width="102" height="280"/>
+          <text x="840" y="370" fill="${INK}" font-size="13" text-anchor="middle" font-family="sans-serif">${GAME.tr('CP mirror')}</text>`;
     // Higgs
     // vor dem EW-Crossover: Higgs noch unruhig
     s += sprite('higgs-restless', 840, 0, 58, { cy: 440 })

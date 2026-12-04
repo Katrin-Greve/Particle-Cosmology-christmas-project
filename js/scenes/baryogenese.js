@@ -198,7 +198,7 @@
 
     hotspots: [
       {
-        name: 'Scale', x: 320, y: 195, w: 360, h: 260,
+        name: 'Scale', x: 295, y: 195, w: 415, h: 250,
         look: 'Matter on one side, antimatter on the other.',
         async onClick(g) {
           if (!g.flag('asymmetrie')) return g.say('Lin', 'Perfectly balanced. As many quarks as antiquarks.');
@@ -232,7 +232,7 @@
         look: 'The vacua of the weak force: many valleys, separated by ridges.',
       },
       {
-        name: 'CP mirror', x: 770, y: 90, w: 140, h: 230,
+        name: 'CP mirror', x: 785, y: 70, w: 110, h: 285,
         look: 'A tall mirror. There is a small smudge near the bottom.',
         async onClick(g) {
           await g.say('', 'In the mirror, every particle appears as its antiparticle, and left becomes right.');

@@ -3,7 +3,7 @@ Stellt Figuren aus den Gemini-Sheets frei (heller, einfarbiger Hintergrund → T
 
 Nur ein Werkzeug für die Entwicklung – das Spiel selbst braucht es nicht.
 Aufruf:  python3 tools/cutout.py <sheet.png> --list            (gefundene Figuren auflisten)
-         python3 tools/cutout.py <sheet.png> <x0,y0,x1,y1> <ziel.png> [--max-h 600] [--glass] [--tfg 60] [--frac 0.2] [--erode 1]
+         python3 tools/cutout.py <sheet.png> <x0,y0,x1,y1> <ziel.png> [--max-h 600] [--glass] [--tfg 60] [--frac 0.2] [--erode 1] [--holes 150]
 
 Vorgehen: Hintergrundfarbe aus den Ecken schätzen; alles, was vom Rand aus
 zusammenhängend nah an dieser Farbe liegt, wird transparent. An den Kanten wird
@@ -29,7 +29,7 @@ def load(path):
     return im, bg
 
 
-def alpha_mask(im, bg, glass=False, t_fg=T_FG):
+def alpha_mask(im, bg, glass=False, t_fg=T_FG, holes=0):
     dist = np.sqrt(((im - bg) ** 2).sum(axis=2))
     if glass:
         # „Glas“: auch eingeschlossene helle Flächen werden durchscheinend
@@ -39,6 +39,10 @@ def alpha_mask(im, bg, glass=False, t_fg=T_FG):
     near = dist < T_FG
     lab, _ = ndimage.label(near)
     border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    if holes:
+        # eingeschlossene Hintergrundflächen ab `holes` Pixeln (Ringe, Lücken zwischen Ketten) ebenfalls frei
+        sizes = ndimage.sum(np.ones_like(dist), lab, range(1, lab.max() + 1))
+        border |= {i + 1 for i, sz in enumerate(sizes) if sz >= holes}
     outside = np.isin(lab, list(border))
     a = np.ones(dist.shape, np.float32)
     soft = np.clip((dist - T_BG) / (T_FG - T_BG), 0, 1)
@@ -74,9 +78,9 @@ def components(a, min_area=1500):
     return sorted(boxes, key=lambda b: (b[1] // 200, b[0]))
 
 
-def cut(path, box, out, max_h=None, pad=6, glass=False, t_fg=T_FG, frac=0.04, erode=0):
+def cut(path, box, out, max_h=None, pad=6, glass=False, t_fg=T_FG, frac=0.04, erode=0, holes=0):
     im, bg = load(path)
-    a = alpha_mask(im, bg, glass, t_fg)
+    a = alpha_mask(im, bg, glass, t_fg, holes)
     x0, y0, x1, y1 = box
     x0, y0 = max(0, x0 - pad), max(0, y0 - pad)
     x1, y1 = min(im.shape[1], x1 + pad), min(im.shape[0], y1 + pad)
@@ -109,7 +113,8 @@ if __name__ == "__main__" and sys.argv[1] != "--strip-shadow":
         tfg = int(sys.argv[sys.argv.index("--tfg") + 1]) if "--tfg" in sys.argv else T_FG
         fr = float(sys.argv[sys.argv.index("--frac") + 1]) if "--frac" in sys.argv else 0.04
         er = int(sys.argv[sys.argv.index("--erode") + 1]) if "--erode" in sys.argv else 0
-        print(cut(src, box, sys.argv[3], mh, glass="--glass" in sys.argv, t_fg=tfg, frac=fr, erode=er))
+        ho = int(sys.argv[sys.argv.index("--holes") + 1]) if "--holes" in sys.argv else 0
+        print(cut(src, box, sys.argv[3], mh, glass="--glass" in sys.argv, t_fg=tfg, frac=fr, erode=er, holes=ho))
 
 
 def strip_ground_shadow(path, band=0.3, dark=110):

@@ -132,6 +132,7 @@
           <p style="font-size:24px">✊ ${t.wut} &nbsp;&nbsp; 🧠 ${t.klug} &nbsp;&nbsp; ❤️ ${t.herz}</p>
           <p style="color:var(--muted);max-width:520px">${GAME.t('Lin and the Beginning of Everything – a Particle Cosmology bonus project, WS 2026/27, Münster.',
             'Lin und der Anfang von allem – ein Bonusprojekt zur Vorlesung Particle Cosmology, WiSe 2026/27, Münster.')}</p>
+          <p style="color:var(--muted);font-size:12px">${GAME.t('CMB map: ESA and the Planck Collaboration.', 'CMB-Karte: ESA und die Planck-Kollaboration.')}</p>
           <button id="again">${GAME.t('Play again', 'Nochmal spielen')}</button>
         </div>`;
       root.querySelector('#again').addEventListener('click', () => GAME.restart());
