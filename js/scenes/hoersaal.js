@@ -34,27 +34,32 @@
   GAME.dialogues.ben = {
     start: {
       speaker: 'Ben',
-      text: 'Here. I got two. You look like you didn\'t sleep at all.',
+      text: 'Here, I got two. You look like you want one too.',
       next: 'wahl',
     },
     wahl: {
       speaker: 'Lin',
       text: '',
       choices: [
-        { text: 'I don\'t need your pity. We applied for the same position, remember?', tend: 'wut', next: 'wut' },
+        { text: 'Ben. It\'s eight a.m. I slept three hours, my cover letter has fourteen versions, and you\'re applying for the same position. Just give me the coffee.', tend: 'wut', next: 'wut' },
         { text: 'Thanks. Say – did you get why the top mass matters so much here?', tend: 'klug', next: 'klug' },
-        { text: 'Thanks. And you? You don\'t look much better.', tend: 'herz', next: 'herz' },
+        { text: 'Thanks. And you? You don\'t exactly look well-rested either.', tend: 'herz', next: 'herz' },
       ],
     },
     wut: {
       speaker: 'Ben',
-      text: 'I haven\'t forgotten. The coffee is still for you.',
+      text: '… Okay. Wow.',
       run: (g) => g.flag('benHaltung', 'wut'),
       next: 'wut2',
     },
     wut2: {
       speaker: '',
-      text: 'Lin takes the cup without looking at him.',
+      text: 'Ben holds out the cup at arm\'s length.',
+      next: 'wut3',
+    },
+    wut3: {
+      speaker: '',
+      text: 'Lin takes it. She already feels bad about it. Almost.',
       next: 'ende',
     },
     klug: {
@@ -65,13 +70,28 @@
     },
     klug2: {
       speaker: 'Lin',
+      text: 'So the stability of the whole vacuum hangs on a single particle.',
+      next: 'klug3',
+    },
+    klug3: {
+      speaker: 'Ben',
+      text: 'Like our position hangs on a single reference letter.',
+      next: 'klug4',
+    },
+    klug4: {
+      speaker: 'Lin',
       text: 'Then I\'ll ask how close we are to the edge.',
       next: 'ende',
     },
     herz: {
       speaker: 'Ben',
-      text: 'I was up until three writing my cover letter. For the same position as you.',
+      text: 'I was up until three. Cover letter. For the same position as you. I wrote “passionate” four times.',
       run: (g) => g.flag('benHaltung', 'herz'),
+      next: 'herzA',
+    },
+    herzA: {
+      speaker: 'Lin',
+      text: 'Five, for me.',
       next: 'herz2',
     },
     herz2: {
@@ -86,7 +106,7 @@
     },
     ende: {
       speaker: '',
-      text: 'The coffee is hot and bitter. Slowly, Lin\'s head clears.',
+      text: 'The coffee is hot and starting to kick in.',
       run: (g) => { g.flag('kaffee', true); g.flag('wach', true); g.redraw(); },
       next: 'end',
     },
@@ -181,9 +201,9 @@
     async onEnter(g, { first }) {
       if (!first) return;
       await g.say('', 'Wednesday, 8:17 a.m. Lecture hall KP 304. Outside, it is still dark.');
-      await g.say('', 'Lin got three hours of sleep. At four in the morning she sent off her application – for one of the very few PhD positions.');
+      await g.say('', 'Lin got three hours of sleep. At four in the morning she sent off her application. One PhD position. Over seventy applications.');
       await g.say('Lecturer', '… which brings us to the real question: is our vacuum stable?');
-      await g.say('Lin', 'A question like that used to keep me up all night. Now something else does.');
+      await g.say('Lin', 'Focus, Lin. This is the reason you do physics.');
       await g.say('', 'Left click: use or talk. Right click: look.');
     },
 
@@ -222,7 +242,10 @@
         async onClick(g) {
           if (!g.flag('kaffee')) return g.dialogue('ben');
           const h = g.flag('benHaltung');
-          if (h === 'wut') return g.say('Lin', 'He takes notes without looking up. Maybe I was too harsh.');
+          if (h === 'wut') {
+            await g.say('Lin', 'He takes notes without looking up. Maybe I was too harsh.');
+            return g.say('Lin', 'Or maybe not. No – I was.');
+          }
           if (h === 'herz') return g.say('Ben', 'Lunch, right? Don\'t forget.');
           return g.say('Ben', 'If you find out how close we are to the edge, let me know.');
         },
