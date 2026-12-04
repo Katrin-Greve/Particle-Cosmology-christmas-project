@@ -64,7 +64,7 @@
     'top-curious': 1.212, 'top-heavy': 2.036, 'top-light': 1.701, 'top-quiet': 1.344,
     'wimp-alone': 1.103, 'wimp-quiet': 1.620, 'wimp-together': 1.961,
     'ben-front': 0.336, 'ben-three-quarter': 0.315,
-    'lecturer-front': 0.281, 'lecturer-pointing': 0.371,
+    'lecturer-front': 0.29, 'lecturer-pointing': 0.416,
     'sphaleron-balancing': 0.713, 'sphaleron-hopping': 1.356, 'sphaleron-stuck': 1.314, 'sphaleron-farewell': 1.147,
   };
   // Bild mit Mittelpunkt unten bei (cx, bottom) und Höhe h.
