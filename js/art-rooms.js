@@ -117,7 +117,9 @@
     for (let k = 1; k <= 4; k++) {
       s += `<circle cx="480" cy="140" r="${40 + k * 26}" fill="none" stroke="#fff3d6" stroke-width="2" opacity="${an ? 0.55 / k : 0.2 / k}"/>`;
     }
-    s += tok(480, 140, 40, 'H', '#e7c35a', { ink: '#3a2a00' });
+    // Higgs: vor dem Crossover unruhig, danach hat sich das Feld gesetzt
+    s += an ? sprite('higgs-settled', 480, 0, 84, { cy: 140 }) : sprite('higgs-restless', 480, 0, 92, { cy: 140 });
+    s += label(480, 205, 'H');
     s += sphaleronHills(g);
     // Teilchen – vor dem Crossover ohne Masse vom Higgs (gestrichelt), danach gefüllt, Größe ~ Masse
     const P = [
@@ -134,6 +136,17 @@
         // Top-Quark: vor dem Crossover leicht und schwebend, danach schwer am Boden
         s += an ? sprite('top-heavy', x, y + 40, 62) + label(x, y + 60, 't', ink)
                 : sprite('top-light', x, y - 22, 58, { opacity: 0.75 }) + label(x, y + 16, 't', ink);
+        return;
+      }
+      if (l === 'Z') {
+        // Z: ohne Masse vom Higgs leicht und durchscheinend, danach schwer
+        s += an ? sprite('z-heavy', x, y + 30, 60) + label(x, y + 50, 'Z')
+                : sprite('z-light', x, y - 4, 54, { opacity: 0.8 }) + label(x, y + 14, 'Z');
+        return;
+      }
+      if (l === 'W') {
+        s += an ? sprite('w-plus', x, y + 30, 54) + label(x, y + 50, 'W')
+                : sprite('w-plus', x, y - 4, 50, { opacity: 0.45 }) + label(x, y + 14, 'W');
         return;
       }
       if (l === 'γ') {

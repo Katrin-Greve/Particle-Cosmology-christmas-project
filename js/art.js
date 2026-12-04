@@ -63,6 +63,8 @@
     'photon-curious': 1.310, 'photon-free': 0.623, 'photon-hesitant': 1.529, 'photon-rushing': 2.675,
     'top-curious': 1.212, 'top-heavy': 2.036, 'top-light': 1.701, 'top-quiet': 1.344,
     'wimp-alone': 1.103, 'wimp-quiet': 1.620, 'wimp-together': 1.961,
+    'higgs-restless': 0.963, 'higgs-settled': 1.004, 'z-light': 1.1, 'z-heavy': 1.012,
+    'w-plus': 1.299, 'w-minus': 1.297,
     'ben-front': 0.336, 'ben-three-quarter': 0.315,
     'lecturer-front': 0.29, 'lecturer-pointing': 0.416,
     'sphaleron-balancing': 0.713, 'sphaleron-hopping': 1.356, 'sphaleron-stuck': 1.314, 'sphaleron-farewell': 1.147,
