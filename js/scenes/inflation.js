@@ -18,6 +18,32 @@
   const N_NOETIG = 60; // grobe Zahl der e-Folds, um das Horizontproblem zu lösen
 
   // ---------- Minispiel: Zeit zurückspulen ----------
+  // Logarithmische Achse: Abstand zu A in Hubble-Radien, 10^-5 … 10^27
+  const LMIN = -5, LMAX = 27, XL = 130, XR = 770, Y = 125;
+  const X = (l) => XL + (Math.max(LMIN, Math.min(LMAX, l)) - LMIN) * (XR - XL) / (LMAX - LMIN);
+  function achse() {
+    let ticks = '';
+    for (let l = -5; l <= 25; l += 5) {
+      const x = X(l);
+      ticks += `<line x1="${x}" y1="${Y - 7}" x2="${x}" y2="${Y + 7}" stroke="#7a7290" stroke-width="1.5"/>
+        <text x="${x}" y="${Y + 30}" fill="#a49db3" font-size="13" text-anchor="middle" font-family="sans-serif">${l === 0 ? '1' : `10<tspan dy="-6" font-size="10">${l}</tspan>`}</text>`;
+    }
+    for (let l = -5; l <= 27; l++) if (l % 5) {
+      const x = X(l);
+      ticks += `<line x1="${x}" y1="${Y - 3}" x2="${x}" y2="${Y + 3}" stroke="#4d4660" stroke-width="1"/>`;
+    }
+    return `
+      <rect id="zone" x="${XL - 60}" y="${Y - 40}" width="${X(0) - XL + 60}" height="80" rx="6" fill="#6fc3df" fill-opacity=".12"/>
+      <line id="zoneEdge" x1="${X(0)}" y1="${Y - 40}" x2="${X(0)}" y2="${Y + 12}" stroke="#6fc3df" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="${(XL - 60 + X(0)) / 2}" y="${Y - 50}" fill="#6fc3df" font-size="13" text-anchor="middle" font-family="sans-serif">${GAME.t('within one Hubble radius', 'innerhalb eines Hubble-Radius')}</text>
+      <line x1="${XL}" y1="${Y}" x2="${XR}" y2="${Y}" stroke="#3b2f7a" stroke-width="2"/>
+      <line id="trail" x1="${XL - 40}" y1="${Y}" x2="${XR}" y2="${Y}" stroke="#f2a541" stroke-opacity=".35" stroke-width="3"/>
+      ${ticks}
+      <g transform="translate(${XL - 40} ${Y})"><circle r="11" fill="#f2a541"/><text y="-18" fill="#f3efe6" font-size="14" text-anchor="middle">A</text></g>
+      <g id="ptB"><circle r="11" fill="#f2d7a5"/><text y="-18" fill="#f3efe6" font-size="14" text-anchor="middle">B</text></g>
+      <text x="${(XL + XR) / 2}" y="${Y + 62}" fill="#a49db3" font-size="13" text-anchor="middle" font-family="sans-serif">${GAME.t('distance from A in Hubble radii (logarithmic)', 'Abstand zu A in Hubble-Radien (logarithmisch)')}</text>`;
+  }
+
   function rueckspulen(g) {
     return g.overlay((root, finish) => {
       root.innerHTML = `
@@ -28,19 +54,10 @@
            `Während der Inflation bleibt der Hubble-Radius – die Größe eines kausal verbundenen Bereichs – fast konstant.
            Abstände wachsen dagegen mit jedem <b>e-Fold</b> um den Faktor e ≈ 2,7.
            Spule die Expansion zurück, bis A und B in denselben kausalen Bereich passen.`)}</p>
-        <svg viewBox="0 0 800 260">
-          <line x1="20" y1="130" x2="780" y2="130" stroke="#3b2f7a" stroke-width="1.5"/>
-          <circle id="hub" cx="400" cy="130" r="70" fill="#6fc3df" fill-opacity=".08"
-                  stroke="#6fc3df" stroke-width="2" stroke-dasharray="6 5"/>
-          <text x="400" y="225" fill="#6fc3df" font-size="14" text-anchor="middle" font-family="sans-serif">${GAME.t('Hubble radius', 'Hubble-Radius')}</text>
-          <g id="ptA"><circle r="11" fill="#f2a541"/><text y="-18" fill="#f3efe6" font-size="14" text-anchor="middle">A</text></g>
-          <g id="ptB"><circle r="11" fill="#f2a541"/><text y="-18" fill="#f3efe6" font-size="14" text-anchor="middle">B</text></g>
-          <text id="farL" x="26" y="112" fill="#a49db3" font-size="13">${GAME.t('◀ far outside', '◀ weit außerhalb')}</text>
-          <text id="farR" x="774" y="112" fill="#a49db3" font-size="13" text-anchor="end">${GAME.t('far outside ▶', 'weit außerhalb ▶')}</text>
-        </svg>
+        <svg viewBox="0 0 800 260">${achse()}</svg>
         <div class="overlay-row">
           <span>${GAME.t('today', 'heute')}</span>
-          <input id="slider" type="range" min="0" max="70" step="1" value="0">
+          <input id="slider" type="range" min="0" max="70" step="0.1" value="0">
           <span>${GAME.t('back', 'zurück')}</span>
         </div>
         <div class="overlay-row">
@@ -51,7 +68,6 @@
         <button class="overlay-ok" id="ok" disabled>${GAME.t('Got it', 'Verstanden')}</button>`;
 
       const $ = (id) => root.querySelector('#' + id);
-      const R = 70; // Hubble-Radius in Pixeln
 
       function fmt(x) {
         if (x >= 1000 || x < 0.01) {
@@ -62,19 +78,19 @@
       }
       function update() {
         const N = +$('slider').value;
-        // Abstand in Einheiten des Hubble-Radius: e^(N_NOETIG − N)
+        // Abstand A–B in Hubble-Radien: e^(N_NOETIG − N); auf der log-Achse wandert B gleichmäßig pro e-Fold
         const exp = N_NOETIG - N;
         const d = Math.exp(exp);
-        // A und B sitzen symmetrisch um die Mitte: Abstand A–B = d Hubble-Radien → je d/2 von der Mitte
-        const half = Math.min(R * d / 2, 370);
-        $('ptA').setAttribute('transform', `translate(${400 - half} 130)`);
-        $('ptB').setAttribute('transform', `translate(${400 + half} 130)`);
-        const weit = R * d / 2 > 370;
-        $('farL').style.display = $('farR').style.display = weit ? '' : 'none';
-        $('nval').textContent = GAME.t(`${N} e-folds rewound`, `${N} e-Folds zurückgespult`);
-        $('dval').innerHTML = GAME.t(`distance ≈ e<sup>${exp}</sup> ≈ ${fmt(d)} Hubble radii`, `Abstand ≈ e<sup>${exp}</sup> ≈ ${fmt(d)} Hubble-Radien`);
+        const x = X(exp / Math.LN10);
+        $('ptB').setAttribute('transform', `translate(${x} ${Y})`);
+        $('trail').setAttribute('x2', x);
         const drin = d < 1;
-        $('hub').setAttribute('stroke', drin ? '#f2a541' : '#6fc3df');
+        $('zone').setAttribute('fill-opacity', drin ? '.35' : '.12');
+        $('zoneEdge').setAttribute('stroke', drin ? '#f2a541' : '#6fc3df');
+        $('ptB').querySelector('circle').setAttribute('fill', drin ? '#f2a541' : '#f2d7a5');
+        $('nval').textContent = GAME.t(`${num(N.toFixed(1))} e-folds rewound`, `${num(N.toFixed(1))} e-Folds zurückgespult`);
+        $('dval').innerHTML = GAME.t(`distance ≈ e<sup>${num(exp.toFixed(1))}</sup> ≈ ${fmt(d)} Hubble radii`,
+                                     `Abstand ≈ e<sup>${num(exp.toFixed(1))}</sup> ≈ ${fmt(d)} Hubble-Radien`);
         $('ok').disabled = !drin;
         $('msg').innerHTML = GAME.tr(drin
           ? 'A and B lie within the same Hubble radius. Before inflation pulled them apart, they could exchange heat – that is why they have the same temperature today.'
