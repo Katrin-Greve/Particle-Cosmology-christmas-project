@@ -65,10 +65,11 @@
         // Abstand in Einheiten des Hubble-Radius: e^(N_NOETIG − N)
         const exp = N_NOETIG - N;
         const d = Math.exp(exp);
-        const half = Math.min(R * d, 370);
+        // A und B sitzen symmetrisch um die Mitte: Abstand A–B = d Hubble-Radien → je d/2 von der Mitte
+        const half = Math.min(R * d / 2, 370);
         $('ptA').setAttribute('transform', `translate(${400 - half} 130)`);
         $('ptB').setAttribute('transform', `translate(${400 + half} 130)`);
-        const weit = R * d > 370;
+        const weit = R * d / 2 > 370;
         $('farL').style.display = $('farR').style.display = weit ? '' : 'none';
         $('nval').textContent = GAME.t(`${N} e-folds rewound`, `${N} e-Folds zurückgespult`);
         $('dval').innerHTML = GAME.t(`distance ≈ e<sup>${exp}</sup> ≈ ${fmt(d)} Hubble radii`, `Abstand ≈ e<sup>${exp}</sup> ≈ ${fmt(d)} Hubble-Radien`);
